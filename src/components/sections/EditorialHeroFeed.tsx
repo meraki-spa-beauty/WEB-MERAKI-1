@@ -169,80 +169,75 @@ export function EditorialHeroFeed({ onOpenBooking: _onOpenBooking }: EditorialHe
 
       {/* Trust Badges Bar */}
       <div className="relative z-10 w-full border-t border-white/15 bg-black/40 backdrop-blur-md py-5 px-4 sm:px-6 lg:px-8">
-        {!showHeroBg ? (
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-left">
           <div
-            aria-hidden="true"
-            className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-left"
+            style={{ animationDelay: '60ms' }}
+            className="meraki-badge-enter group flex items-center gap-3"
           >
-            {[1, 2, 3, 4].map((badge) => (
-              <div key={badge} className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#D5A688]/20 border border-[#D5A688]/30 shrink-0 animate-pulse" />
-                <div className="space-y-1.5 flex-1">
-                  <div className="h-3 w-24 max-w-full rounded bg-white/25 animate-pulse" />
-                  <div className="h-2.5 w-32 max-w-full rounded bg-white/12 animate-pulse" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-left">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#D5A688] shrink-0">
-                <Clock className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
-                  Puntualidad
-                </span>
-                <span className="text-[11px] text-white/75 font-light block leading-tight">
-                  Horarios garantizados
-                </span>
-              </div>
+            <div className="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/18 flex items-center justify-center text-[#D5A688] shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <Clock className="w-4 h-4" />
             </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#D5A688] shrink-0">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
-                  100% Móvil
-                </span>
-                <span className="text-[11px] text-white/75 font-light block leading-tight">
-                  En tu casa u oficina en Lima
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#D5A688] shrink-0">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
-                  Bioseguridad
-                </span>
-                <span className="text-[11px] text-white/75 font-light block leading-tight">
-                  Material esterilizado
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-[#D5A688] shrink-0">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
-                  Productos Premium
-                </span>
-                <span className="text-[11px] text-white/75 font-light block leading-tight">
-                  Marcas líderes y aceites puros
-                </span>
-              </div>
+            <div>
+              <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
+                Puntualidad
+              </span>
+              <span className="text-[11px] text-white/75 font-light block leading-tight">
+                Horarios garantizados
+              </span>
             </div>
           </div>
-        )}
+
+          <div
+            style={{ animationDelay: '130ms' }}
+            className="meraki-badge-enter group flex items-center gap-3"
+          >
+            <div className="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/18 flex items-center justify-center text-[#D5A688] shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <MapPin className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
+                100% Móvil
+              </span>
+              <span className="text-[11px] text-white/75 font-light block leading-tight">
+                En tu casa u oficina en Lima
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{ animationDelay: '200ms' }}
+            className="meraki-badge-enter group flex items-center gap-3"
+          >
+            <div className="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/18 flex items-center justify-center text-[#D5A688] shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
+                Bioseguridad
+              </span>
+              <span className="text-[11px] text-white/75 font-light block leading-tight">
+                Material esterilizado
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{ animationDelay: '270ms' }}
+            className="meraki-badge-enter group flex items-center gap-3"
+          >
+            <div className="w-8 h-8 rounded-full bg-white/10 group-hover:bg-white/18 flex items-center justify-center text-[#D5A688] shrink-0 transition-transform duration-300 group-hover:scale-105">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="font-['Montserrat',sans-serif] text-xs font-semibold text-white tracking-wide block uppercase">
+                Productos Premium
+              </span>
+              <span className="text-[11px] text-white/75 font-light block leading-tight">
+                Marcas líderes y aceites puros
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

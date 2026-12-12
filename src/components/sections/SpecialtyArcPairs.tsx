@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { CatalogImage } from '../ui/CatalogImage';
+import { ScrollReveal } from '../ui/ScrollReveal';
 import { SealDock } from './MerakiScrollCompanion';
 import type { ServiceCategory } from '../../types';
 
@@ -289,7 +290,7 @@ function ArcWedgeCard({ item, wedge }: ArcWedgeCardProps) {
           loading="lazy"
           variant="dark"
           containerClassName="w-full h-full"
-          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-108"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
         />
       </div>
 
@@ -350,8 +351,10 @@ export function SpecialtyArcPairs({ cards }: SpecialtyArcPairsProps) {
           idx === 0 ? '' : 'mt-5 sm:-mt-10 lg:-mt-28 xl:-mt-32';
 
         return (
-          <div
+          <ScrollReveal
             key={pair.id}
+            variant="soft-scale"
+            delay={idx * 70}
             className={`relative w-full sm:w-[620px] lg:w-[750px] ${
               isOpenRight ? 'sm:ml-auto' : 'sm:mr-auto'
             } ${verticalCadenceClass}`}
@@ -460,7 +463,7 @@ export function SpecialtyArcPairs({ cards }: SpecialtyArcPairsProps) {
                 {pair.description}
               </p>
             </div>
-          </div>
+          </ScrollReveal>
         );
       })}
     </div>

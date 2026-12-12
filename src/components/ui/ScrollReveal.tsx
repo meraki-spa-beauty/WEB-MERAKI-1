@@ -1,33 +1,17 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
 type RevealVariant = 'fade-up' | 'soft-scale';
 
-type RevealDelay = 0 | 100 | 200 | 300 | 400;
-
-export function getStaggerDelay(index: number): 0 | 100 | 200 {
-  const mod = index % 3;
-
-  if (mod === 1) return 100;
-
-  if (mod === 2) return 200;
-
-  return 0;
+export function getStaggerDelay(index: number): number {
+  return (index % 3) * 85;
 }
 
 interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
   variant?: RevealVariant;
-  delay?: RevealDelay;
+  delay?: number;
 }
-
-const DELAY_CLASS_MAP: Record<RevealDelay, string> = {
-  0: '',
-  100: 'meraki-reveal-delay-100',
-  200: 'meraki-reveal-delay-200',
-  300: 'meraki-reveal-delay-300',
-  400: 'meraki-reveal-delay-400',
-};
 
 export function ScrollReveal({
   children,
@@ -53,56 +37,51 @@ export function ScrollReveal({
       return;
     }
 
-    let rafId: number | null = null;
-    let isDisposed = false;
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
+    const rect = el.getBoundingClientRect();
 
-    const revealWithPaint = () => {
-      rafId = window.requestAnimationFrame(() => {
-        if (!isDisposed) {
-          setIsVisible(true);
-        }
-      });
-    };
+    if (rect.top <= viewportHeight + 120) {
+      setIsVisible(true);
+
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            revealWithPaint();
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
+            setIsVisible(true);
             observer.disconnect();
             break;
           }
         }
       },
       {
-        threshold: 0.08,
-        rootMargin: '0px 0px -24px 0px',
+        threshold: 0.01,
+        rootMargin: '120px 0px 120px 0px',
       },
     );
 
     observer.observe(el);
 
     return () => {
-      isDisposed = true;
       observer.disconnect();
-
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
     };
   }, []);
 
   const baseClass =
     variant === 'soft-scale' ? 'meraki-scroll-reveal-soft' : 'meraki-scroll-reveal';
 
-  const delayClass = DELAY_CLASS_MAP[delay];
-
   const revealedClass = isVisible ? 'is-revealed' : '';
+
+  const transitionStyle: CSSProperties | undefined =
+    delay > 0 ? { transitionDelay: `${Math.min(delay, 600)}ms` } : undefined;
 
   return (
     <div
       ref={containerRef}
-      className={`${baseClass} ${delayClass} ${revealedClass} ${className}`.trim()}
+      style={transitionStyle}
+      className={`${baseClass} ${revealedClass} ${className}`.trim()}
     >
       {children}
     </div>

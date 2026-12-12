@@ -56,7 +56,7 @@ export function ComoReservar() {
           </div>
 
           <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="relative rounded-t-[72px] sm:rounded-t-[160px] md:rounded-t-[220px] rounded-b-3xl border border-[#D5A688]/40 bg-gradient-to-b from-[#FFFDF9]/90 via-[#FFFDF9]/65 to-[#FFF2DE]/30 backdrop-blur-[2px] px-4 sm:px-10 pt-12 sm:pt-16 pb-8 shadow-[0_16px_40px_-12px_rgba(94,118,94,0.08),inset_0_1px_0_#FFFFFF]">
+            <div className="meraki-animate-enter relative rounded-t-[72px] sm:rounded-t-[160px] md:rounded-t-[220px] rounded-b-3xl border border-[#D5A688]/40 bg-gradient-to-b from-[#FFFDF9]/90 via-[#FFFDF9]/65 to-[#FFF2DE]/30 backdrop-blur-[2px] px-4 sm:px-10 pt-12 sm:pt-16 pb-8 shadow-[0_16px_40px_-12px_rgba(94,118,94,0.08),inset_0_1px_0_#FFFFFF]">
               <div className="meraki-editorial-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[#5E765E] text-[11px] font-semibold uppercase tracking-[0.2em] mb-4">
                 <Calendar className="w-3.5 h-3.5 text-[#D5A688]" />
                 <span>Paso a Paso Oficial</span>
@@ -83,10 +83,10 @@ export function ComoReservar() {
                 </button>
                 <Link
                   to="/catalogo"
-                  className="meraki-editorial-pill hover:bg-white text-[#5E765E] px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest transition-all inline-flex items-center gap-2"
+                  className="meraki-editorial-pill group hover:bg-white text-[#5E765E] px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest transition-all inline-flex items-center gap-2"
                 >
                   <span>Ver Catálogo de Servicios</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
@@ -99,9 +99,9 @@ export function ComoReservar() {
             <div className="space-y-6">
               {BOOKING_STEPS.map((step, index) => (
                 <ScrollReveal key={step.number} delay={getStaggerDelay(index)}>
-                  <div className="theme-card-surface rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start gap-6 text-left">
+                  <div className="theme-card-surface group rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-start gap-6 text-left">
                   <div className="flex items-center gap-4 shrink-0">
-                    <div className="w-14 h-14 rounded-2xl bg-[#5E765E] text-[#FFF2DE] font-['Cormorant_Garamond',serif] text-2xl font-bold flex items-center justify-center shadow-md">
+                    <div className="w-14 h-14 rounded-2xl bg-[#5E765E] text-[#FFF2DE] font-['Cormorant_Garamond',serif] text-2xl font-bold flex items-center justify-center shadow-md transition-transform duration-300 group-hover:scale-105">
                       {step.number}
                     </div>
                     <div className="w-10 h-10 rounded-xl bg-[#FFF2DE] border border-[#D5A688]/30 flex items-center justify-center md:hidden">
@@ -114,7 +114,7 @@ export function ComoReservar() {
                       <h2 className="font-['Cormorant_Garamond',serif] text-2xl font-bold text-[#111111]">
                         {step.title}
                       </h2>
-                      <div className="hidden md:flex w-8 h-8 rounded-lg bg-[#FFF2DE] border border-[#D5A688]/30 items-center justify-center">
+                      <div className="hidden md:flex w-8 h-8 rounded-lg bg-[#FFF2DE] border border-[#D5A688]/30 items-center justify-center transition-transform duration-300 group-hover:scale-105">
                         {getStepIcon(step.number)}
                       </div>
                     </div>

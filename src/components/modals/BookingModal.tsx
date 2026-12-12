@@ -221,28 +221,47 @@ export function BookingModal({
   }, [isOpen, onClose]);
 
   const getItemDetails = (item: SelectedServiceItem) => {
-    const service =
+    const matchedService =
       allServices.find((s) => s.id === item.serviceId) ||
       activeServices[0] ||
       allServices[0];
 
-    let price = service.pricePEN || 0;
+    if (!matchedService) {
+      return {
+        service: {
+          id: item.serviceId || 'meraki-servicio',
+          category: 'manos' as const,
+          categoryLabel: 'Meraki Spa',
+          subcategory: 'Tratamiento',
+          name: 'Tratamiento Meraki Spa',
+          description: '',
+          includes: [],
+          image: '',
+          pricePEN: 0,
+        },
+        price: 0,
+        optionLabel: undefined,
+        formattedPrice: 'Bajo pedido',
+      };
+    }
+
+    let price = matchedService.pricePEN || 0;
     let optionLabel: string | undefined;
 
-    if (service.priceOptions && service.priceOptions.length > 0) {
-      const opt = service.priceOptions[item.optionIndex] || service.priceOptions[0];
+    if (matchedService.priceOptions && matchedService.priceOptions.length > 0) {
+      const opt = matchedService.priceOptions[item.optionIndex] || matchedService.priceOptions[0];
 
       price = opt.pricePEN;
       optionLabel = opt.label;
     }
 
-    const formattedPrice = service.priceNote
-      ? service.priceNote
+    const formattedPrice = matchedService.priceNote
+      ? matchedService.priceNote
       : price > 0
         ? `S/. ${price}`
         : 'Bajo pedido';
 
-    return { service, price, optionLabel, formattedPrice };
+    return { service: matchedService, price, optionLabel, formattedPrice };
   };
 
   const financialTotals = useMemo(() => {

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
@@ -43,31 +43,21 @@ export function Catalogo() {
   const { openBooking } = useBooking();
   const { activeServices, categories } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = parseCategory(searchParams.get('cat'));
+  const selectedCategory = parseCategory(searchParams.get('cat'));
 
-  const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | 'todos'>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedVariants, setSelectedVariants] = useState<Record<string, number>>({});
 
-  useEffect(() => {
-    const rawCat = searchParams.get('cat');
-    const parsed = parseCategory(rawCat);
-
-    if (rawCat && parsed !== 'todos' && parsed !== selectedCategory) {
-      setSelectedCategory(parsed);
-    }
-  }, [searchParams, selectedCategory]);
-
   const handleSelectCategory = (cat: ServiceCategory | 'todos') => {
-    setSelectedCategory(cat);
+    const nextParams = new URLSearchParams(searchParams);
 
     if (cat === 'todos') {
-      searchParams.delete('cat');
+      nextParams.delete('cat');
     } else {
-      searchParams.set('cat', cat);
+      nextParams.set('cat', cat);
     }
 
-    setSearchParams(searchParams);
+    setSearchParams(nextParams);
   };
 
   const handleVariantSelect = (serviceId: string, optionIndex: number) => {
@@ -175,7 +165,7 @@ export function Catalogo() {
           </div>
 
           <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="relative rounded-t-[72px] sm:rounded-t-[160px] md:rounded-t-[220px] rounded-b-3xl border border-[#FFF2DE]/25 bg-[#465B46]/55 backdrop-blur-xs px-4 sm:px-10 pt-12 sm:pt-16 pb-8 shadow-[0_20px_48px_-14px_rgba(17,17,17,0.28),inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <div className="meraki-animate-enter relative rounded-t-[72px] sm:rounded-t-[160px] md:rounded-t-[220px] rounded-b-3xl border border-[#FFF2DE]/25 bg-[#465B46]/55 backdrop-blur-xs px-4 sm:px-10 pt-12 sm:pt-16 pb-8 shadow-[0_20px_48px_-14px_rgba(17,17,17,0.28),inset_0_1px_0_rgba(255,255,255,0.18)]">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF2DE]/15 border border-[#D5A688]/50 text-[#FFF2DE] text-[11px] font-semibold uppercase tracking-[0.2em] mb-4">
                 <Sparkles className="w-3.5 h-3.5 text-[#D5A688]" />
                 <span>Fuente Oficial de Servicios Meraki</span>
@@ -289,7 +279,7 @@ export function Catalogo() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedCategory('todos');
+                    handleSelectCategory('todos');
                     setSearchQuery('');
                   }}
                   className="bg-[#5E765E] text-[#FFF2DE] px-6 py-2.5 rounded-full text-xs font-medium uppercase tracking-wider cursor-pointer"

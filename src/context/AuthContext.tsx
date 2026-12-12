@@ -239,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 ? existingName
                 : googleIdentity.displayName || '';
             resolvedEmail = existingProfile.email.trim() || googleIdentity.email;
-            resolvedPhone = existingProfile.phone.trim();
+            resolvedPhone = (existingProfile.phone || '').trim();
             resolvedConsent = Boolean(existingProfile.dataConsentAccepted);
           }
         } catch (err) {

@@ -161,11 +161,17 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
               <li key={step.number} className="contents">
                 {/* Nodo circular 3D posado sobre la curva del camino */}
                 <div
-                  className={`absolute z-20 ${step.nodePositionClass} w-[166px] h-[166px] lg:w-[196px] lg:h-[196px] rounded-full overflow-hidden border-2 border-[#E4B89B]/80 ring-[6px] ring-[#283526]/85 bg-[#1C291C] shadow-[0_16px_38px_-12px_rgba(0,0,0,0.75)]`}
+                  className={`group/node absolute z-20 ${step.nodePositionClass} w-[166px] h-[166px] lg:w-[196px] lg:h-[196px] rounded-full transition-transform duration-500 ease-out hover:scale-[1.04]`}
                 >
-                  <Suspense fallback={<CompactSceneFallback />}>
-                    <BookingStepScene3D type={step.sceneType} compact />
-                  </Suspense>
+                  <span
+                    aria-hidden="true"
+                    className="meraki-journey-ring pointer-events-none -inset-3 rounded-full border border-[#E4B89B]/40 bg-[radial-gradient(circle,rgba(228,184,155,0.22)_0%,transparent_70%)] absolute"
+                  />
+                  <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#E4B89B]/80 ring-[6px] ring-[#283526]/85 bg-[#1C291C] shadow-[0_16px_38px_-12px_rgba(0,0,0,0.75)]">
+                    <Suspense fallback={<CompactSceneFallback />}>
+                      <BookingStepScene3D type={step.sceneType} compact />
+                    </Suspense>
+                  </div>
                 </div>
 
                 {/* Texto descriptivo limpio sobre el espacio verde junto al camino */}
@@ -211,19 +217,19 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
                       {step.ctaHref ? (
                         <Link
                           to={step.ctaHref}
-                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
+                          className="group/cta inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
                         >
                           <span>{step.ctaLabel}</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
                         </Link>
                       ) : (
                         <button
                           type="button"
                           onClick={onOpenBooking}
-                          className="inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
+                          className="group/cta inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
                         >
                           <span>{step.ctaLabel}</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/cta:translate-x-1" />
                         </button>
                       )}
 
@@ -283,14 +289,21 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
                   }
                 >
                   <div className={isLeftNode ? 'flex justify-center' : 'order-2 flex justify-center'}>
-                    <div className="relative w-[140px] h-[140px] rounded-full overflow-hidden border-2 border-[#E4B89B]/75 ring-4 ring-[#283526]/80 bg-[#1C291C] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.75)]">
-                      <Suspense fallback={<CompactSceneFallback />}>
-                        <BookingStepScene3D type={step.sceneType} compact />
-                      </Suspense>
+                    <div className="relative w-[140px] h-[140px] rounded-full">
+                      <span
+                        aria-hidden="true"
+                        className="meraki-journey-ring pointer-events-none absolute -inset-2 rounded-full border border-[#E4B89B]/35 bg-[radial-gradient(circle,rgba(228,184,155,0.18)_0%,transparent_70%)]"
+                      />
+                      <div className="relative w-full h-full rounded-full overflow-hidden border-2 border-[#E4B89B]/75 ring-4 ring-[#283526]/80 bg-[#1C291C] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.75)]">
+                        <Suspense fallback={<CompactSceneFallback />}>
+                          <BookingStepScene3D type={step.sceneType} compact />
+                        </Suspense>
+                      </div>
                     </div>
                   </div>
 
-                  <div
+                  <ScrollReveal
+                    delay={index * 70}
                     className={
                       isLeftNode
                         ? 'text-left space-y-2'
@@ -324,23 +337,23 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
                       {step.ctaHref ? (
                         <Link
                           to={step.ctaHref}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors"
+                          className="group/cta inline-flex items-center gap-1.5 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors"
                         >
                           <span>{step.ctaLabel}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/cta:translate-x-1" />
                         </Link>
                       ) : (
                         <button
                           type="button"
                           onClick={onOpenBooking}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors cursor-pointer"
+                          className="group/cta inline-flex items-center gap-1.5 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors cursor-pointer"
                         >
                           <span>{step.ctaLabel}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/cta:translate-x-1" />
                         </button>
                       )}
                     </div>
-                  </div>
+                  </ScrollReveal>
                 </li>
               );
             })}
@@ -370,15 +383,17 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {policies.map((policy) => (
-                <div key={policy.title} className="space-y-1.5">
-                  <h4 className="text-sm font-semibold text-[#181C18]">
-                    {policy.title}
-                  </h4>
-                  <p className="text-xs text-[#2B312B]/85 leading-relaxed">
-                    {policy.detail}
-                  </p>
-                </div>
+              {policies.map((policy, idx) => (
+                <ScrollReveal key={policy.title} delay={idx * 75}>
+                  <div className="space-y-1.5 pt-2 border-t border-[#7E4829]/15 transition-transform duration-300 hover:-translate-y-0.5">
+                    <h4 className="text-sm font-semibold text-[#181C18]">
+                      {policy.title}
+                    </h4>
+                    <p className="text-xs text-[#2B312B]/85 leading-relaxed">
+                      {policy.detail}
+                    </p>
+                  </div>
+                </ScrollReveal>
               ))}
             </div>
           </ScrollReveal>

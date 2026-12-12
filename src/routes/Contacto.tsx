@@ -77,17 +77,19 @@ export function Contacto() {
       consulta: 'Consulta General de Tratamientos',
     };
 
+    const selectedServiceName = selectedService?.name || 'Servicio Meraki Spa';
+    const inquiryTitle = `${inquiryLabels[inquiryType]} - ${selectedServiceName}`;
     const code = `MRK-CONT-${Math.floor(1000 + Math.random() * 9000)}`;
 
     trackMetaLead({
-      content_name: `Cotización Contacto - ${selectedService.name}`,
-      content_category: inquiryLabels[inquiryType],
+      content_name: `Cotización Contacto (${inquiryTitle})`,
+      content_category: 'Consulta General',
       value: servicePricePEN,
       currency: 'PEN',
     });
 
     trackTikTokSubmitForm({
-      content_name: `Cotización Contacto - ${selectedService.name}`,
+      content_name: `Cotización Contacto - ${selectedServiceName}`,
       content_category: inquiryLabels[inquiryType],
       value: servicePricePEN,
       currency: 'PEN',
@@ -98,7 +100,7 @@ export function Contacto() {
       cliente: clientName.trim(),
       whatsapp: clientPhone.trim(),
       email: clientEmail.trim() || undefined,
-      servicio_detalle: `${inquiryLabels[inquiryType]} • ${selectedService.name}`,
+      servicio_detalle: `${inquiryLabels[inquiryType]} • ${selectedServiceName}`,
       modalidad: inquiryType === 'presson' ? 'Envío / Estudio' : `Consulta (${district})`,
       distrito: district,
       fecha_preferida: preferredDate || 'Por definir',
@@ -113,7 +115,7 @@ export function Contacto() {
       `Hola Meraki Spa (${code})`,
       `Soy *${clientName.trim()}* (${clientPhone.trim()}).`,
       `• *Motivo:* ${inquiryLabels[inquiryType]}`,
-      `• *Servicio de interés:* ${selectedService.name}`,
+      `• *Servicio de interés:* ${selectedServiceName}`,
       `• *Distrito:* ${district}`,
       preferredDate ? `• *Fecha estimada:* ${preferredDate}` : '',
       customNote.trim() ? `• *Detalle:* ${customNote.trim()}` : '',
@@ -150,7 +152,7 @@ export function Contacto() {
           </div>
 
           <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="relative rounded-t-[130px] sm:rounded-t-[200px] rounded-b-3xl border border-[#D5A688]/40 bg-gradient-to-b from-[#FFFDF9]/90 via-[#FFFDF9]/65 to-[#FFF2DE]/30 backdrop-blur-[2px] px-4 sm:px-10 pt-8 sm:pt-10 pb-7 shadow-[0_16px_40px_-12px_rgba(94,118,94,0.08),inset_0_1px_0_#FFFFFF]">
+            <div className="meraki-animate-enter relative rounded-t-[130px] sm:rounded-t-[200px] rounded-b-3xl border border-[#D5A688]/40 bg-gradient-to-b from-[#FFFDF9]/90 via-[#FFFDF9]/65 to-[#FFF2DE]/30 backdrop-blur-[2px] px-4 sm:px-10 pt-8 sm:pt-10 pb-7 shadow-[0_16px_40px_-12px_rgba(94,118,94,0.08),inset_0_1px_0_#FFFFFF]">
               <div className="meraki-editorial-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[#5E765E] text-[11px] font-semibold uppercase tracking-[0.2em] mb-4">
                 <Phone className="w-3.5 h-3.5 text-[#D5A688]" />
                 <span>Canales Oficiales</span>

@@ -161,7 +161,7 @@ export function Home() {
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="pb-10 mb-12 border-b border-[#2B3A2B]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <ScrollReveal className="max-w-2xl space-y-3">
+                <div className="max-w-2xl space-y-3 meraki-animate-enter">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-[#7E4829]">
                     <span>Catálogo Oficial</span>
                     <span aria-hidden="true">·</span>
@@ -173,19 +173,19 @@ export function Home() {
                   >
                     Elige tu especialidad y conoce nuestras tarifas
                   </h2>
-                </ScrollReveal>
+                </div>
 
                 {/* Fila de acción separada visualmente del sello de reserva directa */}
-                <div className="flex items-center justify-between lg:justify-end gap-4 sm:gap-6 shrink-0">
+                <div className="flex items-center justify-between lg:justify-end gap-4 sm:gap-6 shrink-0 meraki-animate-enter">
                   <div className="flex flex-col items-start lg:items-end gap-3">
                     <span className="text-sm text-[#4A524A] tabular-nums">
                       {activeServices.length} tratamientos disponibles
                     </span>
                     <Link
                       to="/catalogo"
-                      className="inline-flex items-center gap-2.5 bg-[#2B3A2B] hover:bg-[#1E2A1E] text-[#FFF2DE] px-5 sm:px-6 py-3 rounded-full text-xs font-semibold tracking-wider transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B3A2B]"
+                      className="meraki-btn-fluid group inline-flex items-center gap-2.5 bg-[#2B3A2B] hover:bg-[#1E2A1E] text-[#FFF2DE] px-5 sm:px-6 py-3 rounded-full text-xs font-semibold tracking-wider shadow-sm hover:shadow-md whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B3A2B]"
                     >
-                      <BookOpen className="w-4 h-4 text-[#D5A688] shrink-0" />
+                      <BookOpen className="w-4 h-4 text-[#D5A688] shrink-0 transition-transform duration-300 group-hover:scale-110" />
                       <span>Ver catálogo completo</span>
                     </Link>
                   </div>
@@ -231,7 +231,7 @@ export function Home() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                 {/* Tarjeta editorial de retrato — conserva el retrato centrado 345px de Ana Maria */}
                 <ScrollReveal variant="soft-scale" className="lg:col-span-5">
-                  <div className="bg-[#FFFDF9] rounded-tl-[52px] rounded-tr-[22px] rounded-br-[52px] rounded-bl-[22px] p-6 sm:p-7 border border-[#2B3A2B]/14 shadow-[0_14px_34px_-16px_rgba(24,28,24,0.22)]">
+                  <div className="group bg-[#FFFDF9] rounded-tl-[52px] rounded-tr-[22px] rounded-br-[52px] rounded-bl-[22px] p-6 sm:p-7 border border-[#2B3A2B]/14 shadow-[0_14px_34px_-16px_rgba(24,28,24,0.22)] transition-all duration-300 hover:shadow-[0_20px_42px_-16px_rgba(24,28,24,0.28)]">
                     <div
                       style={{ width: '100%', height: '345px' }}
                       className="rounded-tl-[36px] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] overflow-hidden bg-[#2B3A2B] flex items-center justify-center mb-6 border border-[#2B3A2B]/12"
@@ -248,7 +248,7 @@ export function Home() {
                           objectFit: 'cover',
                           objectPosition: 'center 36%',
                         }}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       />
                     </div>
 
@@ -275,10 +275,10 @@ export function Home() {
                       </span>
                       <Link
                         to="/nosotros"
-                        className="inline-flex items-center gap-1 font-semibold text-[#2B3A2B] hover:text-[#7E4829] transition-colors"
+                        className="group/link inline-flex items-center gap-1 font-semibold text-[#2B3A2B] hover:text-[#7E4829] transition-colors"
                       >
                         <span>Conoce nuestra historia</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover/link:translate-x-1" />
                       </Link>
                     </div>
                   </div>
@@ -316,20 +316,22 @@ export function Home() {
                     </div>
 
                     <div className="pt-6 border-t border-[#2B3A2B]/18 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
-                      {BRAND_STANDARDS.map((item) => (
-                        <div key={item.title} className="flex items-start gap-3">
-                          <span className="w-6 h-6 rounded-full bg-[#2B3A2B] text-[#FFF2DE] flex items-center justify-center shrink-0 mt-0.5">
-                            <Check className="w-3.5 h-3.5 text-[#E4B89B]" />
-                          </span>
-                          <div>
-                            <h3 className="text-sm font-semibold text-[#181C18]">
-                              {item.title}
-                            </h3>
-                            <p className="text-xs text-[#434B43] leading-relaxed mt-0.5">
-                              {item.detail}
-                            </p>
+                      {BRAND_STANDARDS.map((item, idx) => (
+                        <ScrollReveal key={item.title} delay={idx * 70}>
+                          <div className="group flex items-start gap-3">
+                            <span className="w-6 h-6 rounded-full bg-[#2B3A2B] text-[#FFF2DE] flex items-center justify-center shrink-0 mt-0.5 transition-transform duration-300 group-hover:scale-110">
+                              <Check className="w-3.5 h-3.5 text-[#E4B89B]" />
+                            </span>
+                            <div>
+                              <h3 className="text-sm font-semibold text-[#181C18]">
+                                {item.title}
+                              </h3>
+                              <p className="text-xs text-[#434B43] leading-relaxed mt-0.5">
+                                {item.detail}
+                              </p>
+                            </div>
                           </div>
-                        </div>
+                        </ScrollReveal>
                       ))}
                     </div>
                   </ScrollReveal>
@@ -367,10 +369,10 @@ export function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7">
               {TESTIMONIALS.map((t, idx) => (
                 <ScrollReveal key={t.id} delay={getStaggerDelay(idx)} className="h-full">
-                  <article className="h-full rounded-2xl bg-[#F6EFE4] border border-[#2B3A2B]/14 p-7 sm:p-8 flex flex-col justify-between gap-6">
+                  <article className="meraki-cream-card group h-full rounded-2xl bg-[#F6EFE4] border border-[#2B3A2B]/14 p-7 sm:p-8 flex flex-col justify-between gap-6">
                     <div className="space-y-4">
                       <div
-                        className="flex items-center gap-1 text-[#8A4F2E]"
+                        className="flex items-center gap-1 text-[#8A4F2E] transition-transform duration-300 origin-left group-hover:scale-105"
                         aria-label={`Calificación ${t.rating} de 5 estrellas`}
                       >
                         {[...Array(t.rating)].map((_, i) => (
@@ -426,18 +428,18 @@ export function Home() {
                 <button
                   type="button"
                   onClick={() => openBooking()}
-                  className="w-full sm:w-auto bg-[#D5A688] hover:bg-[#E1B89D] text-[#181C18] px-8 py-4 rounded-full text-xs font-bold uppercase tracking-[0.14em] shadow-lg transition-colors duration-200 inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFF2DE]"
+                  className="meraki-btn-fluid group w-full sm:w-auto bg-[#D5A688] hover:bg-[#E1B89D] text-[#181C18] px-8 py-4 rounded-full text-xs font-bold uppercase tracking-[0.14em] shadow-lg inline-flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFF2DE]"
                 >
-                  <Calendar className="w-4 h-4" />
+                  <Calendar className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
                   <span>Agendar cita ahora</span>
                 </button>
 
                 <Link
                   to="/catalogo"
-                  className="w-full sm:w-auto bg-transparent hover:bg-white/10 text-[#FFF2DE] border border-[#FFF2DE]/35 px-8 py-4 rounded-full text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-200 inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
+                  className="meraki-btn-fluid group w-full sm:w-auto bg-transparent hover:bg-white/10 text-[#FFF2DE] border border-[#FFF2DE]/35 px-8 py-4 rounded-full text-xs font-semibold uppercase tracking-[0.14em] inline-flex items-center justify-center gap-2 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
                 >
                   <span>Explorar catálogo</span>
-                  <ArrowRight className="w-4 h-4 text-[#E4B89B]" />
+                  <ArrowRight className="w-4 h-4 text-[#E4B89B] transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>

@@ -194,10 +194,33 @@ function BookingModalHost() {
   );
 }
 
+function scrollToHashTarget(hash: string): boolean {
+  if (typeof window === 'undefined' || !hash) {
+    return false;
+  }
+
+  const targetId = hash.startsWith('#') ? hash.slice(1) : hash;
+
+  if (!targetId) {
+    return false;
+  }
+
+  const targetElement = document.getElementById(targetId);
+
+  if (!targetElement) {
+    return false;
+  }
+
+  targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  return true;
+}
+
 function RootLayout() {
   const location = useLocation();
   const prevPathRef = useRef<string>(location.pathname);
   const prevSearchRef = useRef<string>(location.search);
+  const prevHashRef = useRef<string>(location.hash);
 
   useEffect(() => {
     syncRouteSeoMetadata(location.pathname);
@@ -205,10 +228,23 @@ function RootLayout() {
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
       prevSearchRef.current = location.search;
+      prevHashRef.current = location.hash;
 
       if (location.pathname !== '/admin') {
         trackMetaPageView();
         trackTikTokPageView();
+      }
+
+      return;
+    }
+
+    if (prevHashRef.current !== location.hash) {
+      prevHashRef.current = location.hash;
+
+      if (location.hash) {
+        window.requestAnimationFrame(() => {
+          scrollToHashTarget(location.hash);
+        });
       }
 
       return;
@@ -221,12 +257,24 @@ function RootLayout() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
-  }, [location.pathname, location.search]);
+  }, [location.pathname, location.search, location.hash]);
 
   const handleExitComplete = () => {
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+    if (typeof window === 'undefined') {
+      return;
     }
+
+    if (location.hash) {
+      window.setTimeout(() => {
+        if (!scrollToHashTarget(location.hash)) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      }, 90);
+
+      return;
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   return (

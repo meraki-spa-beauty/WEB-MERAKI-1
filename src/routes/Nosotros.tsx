@@ -33,7 +33,7 @@ export function Nosotros() {
 
           <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-7">
+              <div className="lg:col-span-7 meraki-animate-enter">
                 <div className="meraki-editorial-pill inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[#5E765E] text-[11px] font-semibold uppercase tracking-[0.2em] mb-4">
                   <Sparkles className="w-3.5 h-3.5 text-[#D5A688]" />
                   <span>Conoce Nuestra Esencia</span>
@@ -54,16 +54,16 @@ export function Nosotros() {
                 <div className="flex flex-wrap gap-4">
                   <Link
                     to="/catalogo"
-                    className="meraki-btn-fluid bg-[#5E765E] hover:bg-[#4d634d] text-[#FFF2DE] px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest shadow-md inline-flex items-center gap-2"
+                    className="meraki-btn-fluid group bg-[#5E765E] hover:bg-[#4d634d] text-[#FFF2DE] px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest shadow-md inline-flex items-center gap-2"
                   >
                     <span>Ver Catálogo de Servicios</span>
-                    <ArrowRight className="w-4 h-4 text-[#D5A688]" />
+                    <ArrowRight className="w-4 h-4 text-[#D5A688] transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <a
                     href={SPA_INFO.whatsappLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-white/85 hover:bg-white backdrop-blur-md text-[#5E765E] border border-[#D5A688]/40 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest transition-all shadow-sm inline-flex items-center gap-2"
+                    className="meraki-btn-fluid bg-white/85 hover:bg-white backdrop-blur-md text-[#5E765E] border border-[#D5A688]/40 px-8 py-3.5 rounded-full text-xs font-semibold uppercase tracking-widest shadow-sm inline-flex items-center gap-2"
                   >
                     <Calendar className="w-4 h-4 text-[#D5A688]" />
                     <span>Contactar por WhatsApp</span>
@@ -72,8 +72,8 @@ export function Nosotros() {
               </div>
 
               {/* Founder Profile Box */}
-              <div className="lg:col-span-5">
-                <div className="theme-card-surface rounded-3xl p-8 relative overflow-hidden">
+              <div className="lg:col-span-5 meraki-step-enter">
+                <div className="theme-card-surface group rounded-3xl p-8 relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 bg-[#D5A688]/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none" />
 
                   <div
@@ -86,7 +86,7 @@ export function Nosotros() {
                       loading="lazy"
                       decoding="async"
                       style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 36%' }}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
 
