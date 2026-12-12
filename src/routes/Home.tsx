@@ -246,7 +246,7 @@ export function Home() {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          objectPosition: 'center 25%',
+                          objectPosition: 'center 36%',
                         }}
                         className="w-full h-full object-cover"
                       />

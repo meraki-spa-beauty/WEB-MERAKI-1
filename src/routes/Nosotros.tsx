@@ -85,7 +85,7 @@ export function Nosotros() {
                       alt="Ana Maria Díaz, fundadora de Meraki Spa"
                       loading="lazy"
                       decoding="async"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%' }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 36%' }}
                       className="w-full h-full object-cover"
                     />
                   </div>
