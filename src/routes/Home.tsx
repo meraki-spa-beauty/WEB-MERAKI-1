@@ -18,7 +18,7 @@ import {
   SpecialtyArcPairs,
   type SpecialtyArcItem,
 } from '../components/sections/SpecialtyArcPairs';
-import { BookingStepArt } from '../components/ui/BookingStepArt';
+import { ChibiCharacter3D } from '../components/ui/ChibiCharacter3D';
 import { ScrollReveal, getStaggerDelay } from '../components/ui/ScrollReveal';
 import { TESTIMONIALS } from '../data/spaData';
 import { useBooking } from '../context/BookingContext';
@@ -238,8 +238,8 @@ export function Home() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
                   <ScrollReveal delay={0} className="lg:col-span-8">
                     <article className="overflow-hidden rounded-tr-[56px] rounded-bl-[44px] rounded-tl-[20px] rounded-br-[20px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10">
-                        <BookingStepArt step="select" />
+                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10 bg-[#283928]/60 flex items-center justify-center">
+                        <ChibiCharacter3D type="select" />
                       </div>
 
                       <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left">
@@ -293,8 +293,8 @@ export function Home() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
                   <ScrollReveal delay={100} className="lg:col-span-8 lg:order-2">
                     <article className="overflow-hidden rounded-tl-[56px] rounded-br-[44px] rounded-tr-[20px] rounded-bl-[20px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 sm:order-2 border-b sm:border-b-0 sm:border-l border-white/10">
-                        <BookingStepArt step="schedule" />
+                      <div className="sm:col-span-5 sm:order-2 border-b sm:border-b-0 sm:border-l border-white/10 bg-[#283928]/60 flex items-center justify-center">
+                        <ChibiCharacter3D type="schedule" />
                       </div>
 
                       <div className="sm:col-span-7 sm:order-1 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left sm:text-right sm:items-end">
@@ -349,8 +349,8 @@ export function Home() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
                   <ScrollReveal delay={180} className="lg:col-span-8">
                     <article className="overflow-hidden rounded-t-[52px] rounded-b-[24px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10">
-                        <BookingStepArt step="relax" />
+                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10 bg-[#283928]/60 flex items-center justify-center">
+                        <ChibiCharacter3D type="relax" />
                       </div>
 
                       <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left">
