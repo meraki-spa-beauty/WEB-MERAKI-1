@@ -272,9 +272,11 @@ function buildPairGeometry(pairId: string, openSide: ArcOpenSide): PairGeometry 
 interface ArcWedgeCardProps {
   item: SpecialtyArcItem;
   wedge: ArcWedgeGeometry;
+  loading: 'eager' | 'lazy';
+  fetchPriority: 'high' | 'low' | 'auto';
 }
 
-function ArcWedgeCard({ item, wedge }: ArcWedgeCardProps) {
+function ArcWedgeCard({ item, wedge, loading, fetchPriority }: ArcWedgeCardProps) {
   return (
     <Link
       to={`/catalogo?cat=${item.id}`}
@@ -287,7 +289,9 @@ function ArcWedgeCard({ item, wedge }: ArcWedgeCardProps) {
         <CatalogImage
           src={item.coverImage}
           alt={`Especialidad ${item.label} en Meraki Spa`}
-          loading="lazy"
+          loading={loading}
+          fetchPriority={fetchPriority}
+          showSpinner={false}
           variant="dark"
           containerClassName="w-full h-full"
           className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"
@@ -350,11 +354,14 @@ export function SpecialtyArcPairs({ cards }: SpecialtyArcPairsProps) {
         const verticalCadenceClass =
           idx === 0 ? '' : 'mt-5 sm:-mt-10 lg:-mt-28 xl:-mt-32';
 
+        const pairPriority: 'high' | 'low' = idx === 0 ? 'high' : 'low';
+
         return (
           <ScrollReveal
             key={pair.id}
             variant="soft-scale"
-            delay={idx * 70}
+            immediate={idx === 0}
+            delay={idx === 0 ? 0 : idx * 55}
             className={`relative w-full sm:w-[620px] lg:w-[750px] ${
               isOpenRight ? 'sm:ml-auto' : 'sm:mr-auto'
             } ${verticalCadenceClass}`}
@@ -412,8 +419,18 @@ export function SpecialtyArcPairs({ cards }: SpecialtyArcPairsProps) {
                 </svg>
 
                 {/* Two 100° curved specialty cards forming the ~200° open semicircle */}
-                <ArcWedgeCard item={firstCard} wedge={geometry.topWedge} />
-                <ArcWedgeCard item={secondCard} wedge={geometry.bottomWedge} />
+                <ArcWedgeCard
+                  item={firstCard}
+                  wedge={geometry.topWedge}
+                  loading="eager"
+                  fetchPriority={pairPriority}
+                />
+                <ArcWedgeCard
+                  item={secondCard}
+                  wedge={geometry.bottomWedge}
+                  loading="eager"
+                  fetchPriority={pairPriority}
+                />
 
                 {/* Sculptural architectural hairlines framing both curved sectors & seal harbor */}
                 <svg

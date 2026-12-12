@@ -239,7 +239,8 @@ export function Home() {
                       <img
                         src="/assets/aistudio/1030391_6813bec7.webp"
                         alt="Ana Maria Díaz, fundadora de Meraki Spa"
-                        loading="lazy"
+                        loading="eager"
+                        fetchPriority="low"
                         decoding="async"
                         referrerPolicy="no-referrer"
                         style={{
@@ -344,7 +345,7 @@ export function Home() {
         {/* 5. TESTIMONIOS REALES */}
         <section
           aria-labelledby="home-testimonials-heading"
-          className="py-16 sm:py-20 lg:py-24 bg-[#FFFDF9] text-left"
+          className="meraki-cv-auto py-16 sm:py-20 lg:py-24 bg-[#FFFDF9] text-left"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <ScrollReveal>
@@ -405,7 +406,7 @@ export function Home() {
         {/* 6. CIERRE Y RESERVA DIRECTA */}
         <section
           aria-labelledby="home-cta-heading"
-          className="py-16 sm:py-20 bg-[#1F2C1F] text-[#FFF2DE] border-t border-[#D5A688]/30"
+          className="meraki-cv-auto py-16 sm:py-20 bg-[#1F2C1F] text-[#FFF2DE] border-t border-[#D5A688]/30"
         >
           <ScrollReveal variant="soft-scale">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">

@@ -108,7 +108,7 @@ export function SkeletonImage({
         onLoad={() => setIsLoaded(true)}
         onError={() => setIsLoaded(true)}
         referrerPolicy="no-referrer"
-        className={`${className} transition-opacity duration-300 ${
+        className={`${className} transition-opacity duration-150 ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         }`}
       />

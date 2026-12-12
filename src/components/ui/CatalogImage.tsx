@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
 import { SkeletonImage } from './Skeleton';
 import { extractCatalogMediaId } from '../../utils/imageOptimizer';
-import { fetchCatalogMediaById } from '../../services/merakiFirestore';
 
 export interface CatalogImageProps {
   src?: string;
@@ -14,6 +13,7 @@ export interface CatalogImageProps {
   loading?: 'eager' | 'lazy';
   width?: number;
   height?: number;
+  showSpinner?: boolean;
   children?: ReactNode;
 }
 
@@ -27,6 +27,7 @@ export function CatalogImage({
   loading = 'lazy',
   width,
   height,
+  showSpinner = true,
   children,
 }: CatalogImageProps) {
   const cleanSrc = (src || '').trim();
@@ -57,18 +58,27 @@ export function CatalogImage({
 
     setResolvingMedia(true);
 
-    void fetchCatalogMediaById(mediaId).then((dataUrl) => {
-      if (cancelled) return;
+    void import('../../services/merakiFirestore')
+      .then(({ fetchCatalogMediaById }) => fetchCatalogMediaById(mediaId))
+      .then((dataUrl) => {
+        if (cancelled) return;
 
-      if (dataUrl) {
-        setResolvedUrl(dataUrl);
-      } else {
+        if (dataUrl) {
+          setResolvedUrl(dataUrl);
+        } else {
+          setResolvedUrl('');
+          setHasFailed(true);
+        }
+
+        setResolvingMedia(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+
         setResolvedUrl('');
         setHasFailed(true);
-      }
-
-      setResolvingMedia(false);
-    });
+        setResolvingMedia(false);
+      });
 
     return () => {
       cancelled = true;
@@ -78,12 +88,14 @@ export function CatalogImage({
   if (resolvingMedia) {
     return (
       <div className={`relative overflow-hidden meraki-skeleton ${containerClassName}`}>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          <progress aria-label={`Cargando ${alt}`} className="loading-spinner" />
-        </div>
+        {showSpinner && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <progress aria-label={`Cargando ${alt}`} className="loading-spinner" />
+          </div>
+        )}
         {children}
       </div>
     );
@@ -112,6 +124,7 @@ export function CatalogImage({
       loading={loading}
       fetchPriority={fetchPriority}
       variant={variant}
+      showSpinner={showSpinner}
       containerClassName={containerClassName}
       className={className}
     >

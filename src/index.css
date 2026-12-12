@@ -289,21 +289,27 @@
   animation: meraki-editorial-fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Progressive offscreen rendering optimization for below-the-fold sections outside scroll-dock calculations */
+.meraki-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
 /* Scroll-triggered Editorial Reveal (crisp, responsive spa entrance) */
 .meraki-scroll-reveal {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   transition:
-    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .meraki-scroll-reveal-soft {
   opacity: 0;
-  transform: translateY(10px) scale(0.985);
+  transform: translateY(8px) scale(0.988);
   transition:
-    opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .meraki-scroll-reveal.is-revealed,

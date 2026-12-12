@@ -1,6 +1,12 @@
 import * as THREE from 'three';
-import { LoopSubdivision } from 'three-subdivide';
-import type { MerakiMatteMaterials } from './materialsAndTextures';
+import {
+  createRelaxStepMaterials,
+  createScheduleStepMaterials,
+  createSelectStepMaterials,
+  type RelaxStepMaterials,
+  type ScheduleStepMaterials,
+  type SelectStepMaterials,
+} from './materialsAndTextures';
 
 export type BookingStepKind = 'select' | 'schedule' | 'relax';
 
@@ -15,24 +21,6 @@ interface StepBuildResult {
   updateStep: (elapsed: number) => void;
 }
 
-function subdivideAndTrack(
-  baseGeo: THREE.BufferGeometry,
-  iterations: number,
-  geometries: THREE.BufferGeometry[],
-  uvSmooth = true,
-): THREE.BufferGeometry {
-  const subdivided = LoopSubdivision.modify(baseGeo, iterations, {
-    split: true,
-    uvSmooth,
-    preserveEdges: false,
-  });
-
-  baseGeo.dispose();
-  geometries.push(subdivided);
-
-  return subdivided;
-}
-
 function createFlutedLatheGeometry(
   profilePoints: THREE.Vector2[],
   radialSegments: number,
@@ -43,16 +31,13 @@ function createFlutedLatheGeometry(
   geometries: THREE.BufferGeometry[],
 ): THREE.BufferGeometry {
   const spline = new THREE.SplineCurve(profilePoints);
-
-  const sampled = spline.getPoints(64);
-
+  const sampled = spline.getPoints(36);
   const latheGeo = new THREE.LatheGeometry(sampled, radialSegments);
 
   if (fluteCount > 0 && fluteDepth > 0) {
     const pos = latheGeo.attributes.position;
 
     let minY = Infinity;
-
     let maxY = -Infinity;
 
     for (let i = 0; i < pos.count; i++) {
@@ -67,20 +52,14 @@ function createFlutedLatheGeometry(
 
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i);
-
       const y = pos.getY(i);
-
       const z = pos.getZ(i);
-
       const normY = (y - minY) / spanY;
 
       if (normY > fluteStartRatio && normY < fluteEndRatio) {
         const localRatio = (normY - fluteStartRatio) / (fluteEndRatio - fluteStartRatio);
-
         const envelope = Math.sin(localRatio * Math.PI);
-
         const theta = Math.atan2(z, x);
-
         const factor = 1 + fluteDepth * envelope * Math.cos(theta * fluteCount);
 
         pos.setX(i, x * factor);
@@ -103,26 +82,23 @@ function createCurvedSheetGeometry(
   archDirection: -1 | 1,
   geometries: THREE.BufferGeometry[],
 ): THREE.BufferGeometry {
-  const basePlane = new THREE.PlaneGeometry(width, height, 24, 16);
-
-  const pos = basePlane.attributes.position;
+  const sheetGeo = new THREE.PlaneGeometry(width, height, 18, 12);
+  const pos = sheetGeo.attributes.position;
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
-
     const normX = x / width + 0.5;
-
     const spineDrop = Math.sin(normX * Math.PI) * 0.085;
-
     const curl = Math.pow(normX, 2) * 0.032 * archDirection;
 
     pos.setZ(i, spineDrop - curl);
   }
 
   pos.needsUpdate = true;
-  basePlane.computeVertexNormals();
+  sheetGeo.computeVertexNormals();
+  geometries.push(sheetGeo);
 
-  return subdivideAndTrack(basePlane, 1, geometries, true);
+  return sheetGeo;
 }
 
 function createRoundedPlaqueGeometry(
@@ -133,9 +109,7 @@ function createRoundedPlaqueGeometry(
   geometries: THREE.BufferGeometry[],
 ): THREE.ExtrudeGeometry {
   const hw = width * 0.5;
-
   const hh = height * 0.5;
-
   const r = Math.min(radius, hw * 0.45, hh * 0.45);
 
   const outline = new THREE.Shape();
@@ -153,10 +127,10 @@ function createRoundedPlaqueGeometry(
   const geo = new THREE.ExtrudeGeometry(outline, {
     depth,
     bevelEnabled: true,
-    bevelThickness: 0.016,
-    bevelSize: 0.016,
-    bevelSegments: 8,
-    curveSegments: 40,
+    bevelThickness: 0.014,
+    bevelSize: 0.014,
+    bevelSegments: 4,
+    curveSegments: 18,
   });
 
   geo.center();
@@ -166,34 +140,27 @@ function createRoundedPlaqueGeometry(
 }
 
 /**
- * Paso 01: Único elemento protagonista — Catálogo oficial abierto con lomo dorado,
- * selección animada y listón de seda terracota, escalado para llenar el nodo circular.
+ * Paso 01: Catálogo oficial abierto con lomo dorado, selección animada y listón terracota.
  */
 function buildSelectStepObjects(
-  materials: MerakiMatteMaterials,
+  materials: SelectStepMaterials,
   geometries: THREE.BufferGeometry[],
 ): StepBuildResult {
   const root = new THREE.Group();
-
   const catalogRig = new THREE.Group();
 
   catalogRig.position.set(0, 0.06, 0);
   catalogRig.rotation.set(-0.28, 0.14, -0.03);
   catalogRig.scale.setScalar(1.42);
 
-  const coverBackGeo = subdivideAndTrack(
-    new THREE.BoxGeometry(1.16, 0.82, 0.036, 6, 4, 2),
-    1,
-    geometries,
-  );
-
+  const coverBackGeo = createRoundedPlaqueGeometry(1.16, 0.82, 0.036, 0.022, geometries);
   const coverMesh = new THREE.Mesh(coverBackGeo, materials.linenCover);
 
   coverMesh.castShadow = true;
   coverMesh.receiveShadow = true;
   catalogRig.add(coverMesh);
 
-  const spineGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.81, 48);
+  const spineGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.81, 28);
 
   geometries.push(spineGeo);
 
@@ -203,7 +170,6 @@ function buildSelectStepObjects(
   catalogRig.add(spineMesh);
 
   const leftPageGeo = createCurvedSheetGeometry(0.52, 0.74, -1, geometries);
-
   const leftPage = new THREE.Mesh(leftPageGeo, materials.catalogLeftPage);
 
   leftPage.position.set(-0.27, 0, 0.026);
@@ -211,7 +177,6 @@ function buildSelectStepObjects(
   catalogRig.add(leftPage);
 
   const rightPageGeo = createCurvedSheetGeometry(0.52, 0.74, 1, geometries);
-
   const rightPage = new THREE.Mesh(rightPageGeo, materials.catalogRightPage);
 
   rightPage.position.set(0.27, 0, 0.026);
@@ -219,7 +184,6 @@ function buildSelectStepObjects(
   catalogRig.add(rightPage);
 
   const selectorFrameGeo = createRoundedPlaqueGeometry(0.4, 0.12, 0.024, 0.014, geometries);
-
   const selectorFrame = new THREE.Mesh(selectorFrameGeo, materials.terracottaDeepMatte);
 
   selectorFrame.position.set(0.27, 0.11, 0.088);
@@ -232,7 +196,7 @@ function buildSelectStepObjects(
     new THREE.Vector3(0.035, -0.71, 0.12),
   ]);
 
-  const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 48, 0.017, 14, false);
+  const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 28, 0.017, 10, false);
 
   geometries.push(ribbonGeo);
 
@@ -243,17 +207,11 @@ function buildSelectStepObjects(
 
   const updateStep = (elapsed: number) => {
     const cycle = (elapsed * 0.48) % 3;
-
     const smoothIdx = Math.floor(cycle);
-
     const frac = cycle - smoothIdx;
-
     const easedFrac = frac < 0.72 ? 0 : Math.sin(((frac - 0.72) / 0.28) * (Math.PI * 0.5));
-
     const positionsY = [0.11, -0.02, -0.15];
-
     const currentY = positionsY[smoothIdx % 3] ?? 0.11;
-
     const nextY = positionsY[(smoothIdx + 1) % 3] ?? 0.11;
 
     selectorFrame.position.y = THREE.MathUtils.lerp(currentY, nextY, easedFrac);
@@ -268,15 +226,13 @@ function buildSelectStepObjects(
 }
 
 /**
- * Paso 02: Único elemento protagonista — Reloj escultórico de porcelana mate
- * y bronce satinado marcando la jornada continua 06:00 – 20:00.
+ * Paso 02: Reloj escultórico de porcelana mate y bronce satinado (06:00 – 20:00).
  */
 function buildScheduleStepObjects(
-  materials: MerakiMatteMaterials,
+  materials: ScheduleStepMaterials,
   geometries: THREE.BufferGeometry[],
 ): StepBuildResult {
   const root = new THREE.Group();
-
   const clockGroup = new THREE.Group();
 
   clockGroup.position.set(0, -0.04, 0);
@@ -296,8 +252,8 @@ function buildScheduleStepObjects(
 
   const clockCaseGeo = createFlutedLatheGeometry(
     clockBezelProfile,
-    128,
-    36,
+    64,
+    32,
     0.024,
     0.25,
     0.75,
@@ -311,7 +267,7 @@ function buildScheduleStepObjects(
   clockCaseMesh.receiveShadow = true;
   clockGroup.add(clockCaseMesh);
 
-  const clockTrimGeo = new THREE.TorusGeometry(0.38, 0.016, 24, 128);
+  const clockTrimGeo = new THREE.TorusGeometry(0.38, 0.016, 16, 64);
 
   geometries.push(clockTrimGeo);
 
@@ -320,7 +276,7 @@ function buildScheduleStepObjects(
   clockTrim.position.z = 0.098;
   clockGroup.add(clockTrim);
 
-  const dialGeo = new THREE.CircleGeometry(0.345, 96);
+  const dialGeo = new THREE.CircleGeometry(0.345, 56);
 
   geometries.push(dialGeo);
 
@@ -329,8 +285,7 @@ function buildScheduleStepObjects(
   dialMesh.position.z = 0.068;
   clockGroup.add(dialMesh);
 
-  // Crown finial on top of the porcelain timepiece
-  const crownGeo = new THREE.CylinderGeometry(0.042, 0.052, 0.07, 48);
+  const crownGeo = new THREE.CylinderGeometry(0.042, 0.052, 0.07, 24);
 
   geometries.push(crownGeo);
 
@@ -339,7 +294,7 @@ function buildScheduleStepObjects(
   crownMesh.position.set(0, 0.455, 0);
   clockGroup.add(crownMesh);
 
-  const crownRingGeo = new THREE.TorusGeometry(0.062, 0.012, 18, 64);
+  const crownRingGeo = new THREE.TorusGeometry(0.062, 0.012, 12, 36);
 
   geometries.push(crownRingGeo);
 
@@ -348,13 +303,11 @@ function buildScheduleStepObjects(
   crownRing.position.set(0, 0.51, 0);
   clockGroup.add(crownRing);
 
-  // Hour & minute sculpted hands
   const hourPivot = new THREE.Group();
 
   hourPivot.position.z = 0.086;
 
   const hourHandGeo = createRoundedPlaqueGeometry(0.028, 0.17, 0.011, 0.012, geometries);
-
   const hourHand = new THREE.Mesh(hourHandGeo, materials.travertineDark);
 
   hourHand.position.y = 0.068;
@@ -366,14 +319,13 @@ function buildScheduleStepObjects(
   minutePivot.position.z = 0.098;
 
   const minuteHandGeo = createRoundedPlaqueGeometry(0.02, 0.245, 0.008, 0.009, geometries);
-
   const minuteHand = new THREE.Mesh(minuteHandGeo, materials.terracottaDeepMatte);
 
   minuteHand.position.y = 0.1;
   minutePivot.add(minuteHand);
   clockGroup.add(minutePivot);
 
-  const centerCapGeo = new THREE.SphereGeometry(0.028, 32, 24);
+  const centerCapGeo = new THREE.SphereGeometry(0.028, 20, 16);
 
   geometries.push(centerCapGeo);
 
@@ -395,15 +347,13 @@ function buildScheduleStepObjects(
 }
 
 /**
- * Paso 03: Único elemento protagonista — Vela botánica acanalada en terracota mate
- * con flama viva y estelas aromáticas ascendentes para transmitir calma total.
+ * Paso 03: Vela botánica acanalada en terracota mate con flama viva y estelas aromáticas.
  */
 function buildRelaxStepObjects(
-  materials: MerakiMatteMaterials,
+  materials: RelaxStepMaterials,
   geometries: THREE.BufferGeometry[],
 ): StepBuildResult {
   const root = new THREE.Group();
-
   const candleGroup = new THREE.Group();
 
   candleGroup.position.set(0, -0.62, 0);
@@ -423,8 +373,8 @@ function buildRelaxStepObjects(
 
   const candleGeo = createFlutedLatheGeometry(
     candleProfile,
-    128,
-    30,
+    64,
+    28,
     0.044,
     0.12,
     0.82,
@@ -437,7 +387,7 @@ function buildRelaxStepObjects(
   candleMesh.receiveShadow = true;
   candleGroup.add(candleMesh);
 
-  const collarGeo = new THREE.TorusGeometry(0.295, 0.01, 18, 96);
+  const collarGeo = new THREE.TorusGeometry(0.295, 0.01, 14, 56);
 
   geometries.push(collarGeo);
 
@@ -447,7 +397,7 @@ function buildRelaxStepObjects(
   collarMesh.position.y = 0.534;
   candleGroup.add(collarMesh);
 
-  const waxGeo = new THREE.CylinderGeometry(0.246, 0.246, 0.045, 96);
+  const waxGeo = new THREE.CylinderGeometry(0.246, 0.246, 0.045, 48);
 
   geometries.push(waxGeo);
 
@@ -456,7 +406,7 @@ function buildRelaxStepObjects(
   waxMesh.position.y = 0.452;
   candleGroup.add(waxMesh);
 
-  const wickGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.07, 20);
+  const wickGeo = new THREE.CylinderGeometry(0.011, 0.014, 0.07, 14);
 
   geometries.push(wickGeo);
 
@@ -465,26 +415,21 @@ function buildRelaxStepObjects(
   wickMesh.position.y = 0.495;
   candleGroup.add(wickMesh);
 
-  const flameBase = new THREE.SphereGeometry(0.044, 18, 14);
-
-  const flamePos = flameBase.attributes.position;
+  const flameGeo = new THREE.SphereGeometry(0.044, 18, 14);
+  const flamePos = flameGeo.attributes.position;
 
   for (let i = 0; i < flamePos.count; i++) {
     const x = flamePos.getX(i);
-
     const y = flamePos.getY(i);
-
     const z = flamePos.getZ(i);
-
     const taper = y > 0 ? Math.max(0.18, 1 - y * 13) : 1;
 
     flamePos.setXYZ(i, x * taper, y * 1.95, z * taper);
   }
 
   flamePos.needsUpdate = true;
-  flameBase.computeVertexNormals();
-
-  const flameGeo = subdivideAndTrack(flameBase, 1, geometries, false);
+  flameGeo.computeVertexNormals();
+  geometries.push(flameGeo);
 
   const flamePivot = new THREE.Group();
 
@@ -507,22 +452,18 @@ function buildRelaxStepObjects(
 
   for (let strand = 0; strand < 2; strand++) {
     const phase = strand * Math.PI;
-
     const pts: THREE.Vector3[] = [];
 
-    for (let i = 0; i <= 28; i++) {
-      const t = i / 28;
-
+    for (let i = 0; i <= 20; i++) {
+      const t = i / 20;
       const rad = 0.052 + Math.sin(t * Math.PI) * 0.088;
-
       const ang = t * Math.PI * 2.3 + phase;
 
       pts.push(new THREE.Vector3(Math.cos(ang) * rad, t * 0.46, Math.sin(ang) * rad));
     }
 
     const curve = new THREE.CatmullRomCurve3(pts);
-
-    const ribbonGeo = new THREE.TubeGeometry(curve, 72, 0.014, 16, false);
+    const ribbonGeo = new THREE.TubeGeometry(curve, 36, 0.014, 10, false);
 
     geometries.push(ribbonGeo);
 
@@ -549,44 +490,46 @@ function buildRelaxStepObjects(
 
 export function buildBookingObjectsScene(
   step: BookingStepKind,
-  materials: MerakiMatteMaterials,
+  maxAnisotropy: number,
 ): BookingScene3DInstance {
   const geometries: THREE.BufferGeometry[] = [];
-
   const sceneGroup = new THREE.Group();
 
   sceneGroup.position.set(0, 0, 0);
 
   let updateStep: (elapsed: number) => void;
+  let disposeMaterials: () => void;
 
   if (step === 'select') {
+    const materials = createSelectStepMaterials(maxAnisotropy);
     const built = buildSelectStepObjects(materials, geometries);
 
     sceneGroup.add(built.root);
     updateStep = built.updateStep;
+    disposeMaterials = materials.dispose;
   } else if (step === 'schedule') {
+    const materials = createScheduleStepMaterials(maxAnisotropy);
     const built = buildScheduleStepObjects(materials, geometries);
 
     sceneGroup.add(built.root);
     updateStep = built.updateStep;
+    disposeMaterials = materials.dispose;
   } else {
+    const materials = createRelaxStepMaterials(maxAnisotropy);
     const built = buildRelaxStepObjects(materials, geometries);
 
     sceneGroup.add(built.root);
     updateStep = built.updateStep;
+    disposeMaterials = materials.dispose;
   }
 
   let currentRotY = 0;
-
   let currentRotX = 0;
 
   const update = (elapsed: number, delta: number, pointerX: number, pointerY: number) => {
     const safeDelta = Math.min(delta, 0.08);
-
     const idleYaw = Math.sin(elapsed * 0.52) * 0.08;
-
     const targetRotY = idleYaw + pointerX * 0.28;
-
     const targetRotX = pointerY * 0.12;
 
     currentRotY = THREE.MathUtils.damp(currentRotY, targetRotY, 5.2, safeDelta);
@@ -602,6 +545,8 @@ export function buildBookingObjectsScene(
     for (const geo of geometries) {
       geo.dispose();
     }
+
+    disposeMaterials();
   };
 
   return {

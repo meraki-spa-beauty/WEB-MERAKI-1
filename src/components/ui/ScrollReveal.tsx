@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 type RevealVariant = 'fade-up' | 'soft-scale';
 
 export function getStaggerDelay(index: number): number {
-  return (index % 3) * 85;
+  return (index % 3) * 65;
 }
 
 interface ScrollRevealProps {
@@ -11,6 +11,7 @@ interface ScrollRevealProps {
   className?: string;
   variant?: RevealVariant;
   delay?: number;
+  immediate?: boolean;
 }
 
 export function ScrollReveal({
@@ -18,11 +19,18 @@ export function ScrollReveal({
   className = '',
   variant = 'fade-up',
   delay = 0,
+  immediate = false,
 }: ScrollRevealProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(immediate);
 
   useEffect(() => {
+    if (immediate) {
+      setIsVisible(true);
+
+      return;
+    }
+
     const el = containerRef.current;
 
     if (!el) return;
@@ -40,7 +48,7 @@ export function ScrollReveal({
     const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 800;
     const rect = el.getBoundingClientRect();
 
-    if (rect.top <= viewportHeight + 120) {
+    if (rect.top <= viewportHeight + 260) {
       setIsVisible(true);
 
       return;
@@ -49,7 +57,7 @@ export function ScrollReveal({
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 120) {
+          if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight + 260) {
             setIsVisible(true);
             observer.disconnect();
             break;
@@ -58,7 +66,7 @@ export function ScrollReveal({
       },
       {
         threshold: 0.01,
-        rootMargin: '120px 0px 120px 0px',
+        rootMargin: '260px 0px 260px 0px',
       },
     );
 
@@ -67,7 +75,7 @@ export function ScrollReveal({
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [immediate]);
 
   const baseClass =
     variant === 'soft-scale' ? 'meraki-scroll-reveal-soft' : 'meraki-scroll-reveal';
@@ -75,7 +83,7 @@ export function ScrollReveal({
   const revealedClass = isVisible ? 'is-revealed' : '';
 
   const transitionStyle: CSSProperties | undefined =
-    delay > 0 ? { transitionDelay: `${Math.min(delay, 600)}ms` } : undefined;
+    delay > 0 && !immediate ? { transitionDelay: `${Math.min(delay, 320)}ms` } : undefined;
 
   return (
     <div

@@ -1,20 +1,7 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, onAuthStateChanged } from 'firebase/auth';
-import {
-  auth,
-  db,
-  loginWithGoogle,
-  logoutUser,
-  readCachedGoogleProfile,
-} from '../services/firebase';
-import {
-  fetchClientVipProfile,
-  fetchMyStaffAccess,
-  isCentralOwnerEmail,
-  redeemClientVipReward,
-  saveClientVipProfileWithConsent,
-  testFirestoreConnection,
-} from '../services/merakiFirestore';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import type { User } from 'firebase/auth';
+import firebaseConfig from '../../firebase-applet-config.json';
+import { scheduleWhenIdle } from '../utils/idleSchedule';
 import type { LoyaltyHistoryItem, StaffAccessEntry } from '../types';
 
 export interface LoyaltyData {
@@ -67,6 +54,11 @@ const DEFAULT_ADMIN_PERMISSIONS: AdminPermissions = {
   staffProfile: null,
 };
 
+const FIREBASE_IS_CONFIGURED =
+  Boolean(firebaseConfig?.apiKey) &&
+  firebaseConfig.apiKey !== 'AQUÍ_TU_API_KEY' &&
+  !firebaseConfig.apiKey.includes('AQUÍ');
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 interface GoogleIdentity {
@@ -76,6 +68,7 @@ interface GoogleIdentity {
 }
 
 async function resolveGoogleIdentity(firebaseUser: User): Promise<GoogleIdentity> {
+  const { readCachedGoogleProfile } = await import('../services/firebase');
   const cached = readCachedGoogleProfile(firebaseUser.uid);
 
   let email = (firebaseUser.email || cached?.email || '').trim();
@@ -124,8 +117,11 @@ async function resolveGoogleIdentity(firebaseUser: User): Promise<GoogleIdentity
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const isAdminInitialPath =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(isAdminInitialPath && FIREBASE_IS_CONFIGURED);
 
   const [loyalty, setLoyalty] = useState<LoyaltyData>({
     stamps: 0,
@@ -143,126 +139,170 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     DEFAULT_ADMIN_PERMISSIONS,
   );
 
-  const isConfigured = Boolean(auth);
+  const isConfigured = FIREBASE_IS_CONFIGURED;
 
   useEffect(() => {
-    void testFirestoreConnection();
-
-    if (!auth) {
+    if (!FIREBASE_IS_CONFIGURED) {
       setLoading(false);
 
       return;
     }
 
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
+    let cancelled = false;
+    let unsubscribeAuth: (() => void) | null = null;
+    let cancelIdle: (() => void) | null = null;
 
-      if (!firebaseUser) {
-        setLoyalty({ stamps: 0, rewardsClaimed: 0, history: [] });
-        setProfileName('');
-        setProfileEmail('');
-        setProfilePhone('');
-        setHasVipCard(false);
-        setDataConsentAccepted(false);
-        setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
-        setLoading(false);
+    const connectFirebaseAuth = async () => {
+      try {
+        const [{ onAuthStateChanged }, firebaseMod, firestoreMod] = await Promise.all([
+          import('firebase/auth'),
+          import('../services/firebase'),
+          import('../services/merakiFirestore'),
+        ]);
 
-        return;
-      }
+        if (cancelled) return;
 
-      const googleIdentity = await resolveGoogleIdentity(firebaseUser);
-      const effectiveEmail = firebaseUser.email || googleIdentity.email;
-      const verifiedEmail = firebaseUser.emailVerified ? effectiveEmail : null;
-      const centralOwner = isCentralOwnerEmail(verifiedEmail);
+        if (!firebaseMod.auth) {
+          setLoading(false);
 
-      if (centralOwner) {
-        setAdminPermissions({
-          isCentralOwner: true,
-          isAuthorizedAdmin: true,
-          canManageAgenda: true,
-          canManageBookings: true,
-          canStampVip: true,
-          staffProfile: null,
-        });
-      } else if (verifiedEmail) {
-        try {
-          const staff = await fetchMyStaffAccess(verifiedEmail);
+          return;
+        }
 
-          if (staff && staff.isActive) {
+        if (isAdminInitialPath) {
+          void firestoreMod.testFirestoreConnection();
+        }
+
+        unsubscribeAuth = onAuthStateChanged(firebaseMod.auth, async (firebaseUser) => {
+          if (cancelled) return;
+
+          setUser(firebaseUser);
+
+          if (!firebaseUser) {
+            setLoyalty({ stamps: 0, rewardsClaimed: 0, history: [] });
+            setProfileName('');
+            setProfileEmail('');
+            setProfilePhone('');
+            setHasVipCard(false);
+            setDataConsentAccepted(false);
+            setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
+            setLoading(false);
+
+            return;
+          }
+
+          const googleIdentity = await resolveGoogleIdentity(firebaseUser);
+          const effectiveEmail = firebaseUser.email || googleIdentity.email;
+          const verifiedEmail = firebaseUser.emailVerified ? effectiveEmail : null;
+          const centralOwner = firestoreMod.isCentralOwnerEmail(verifiedEmail);
+
+          if (centralOwner) {
             setAdminPermissions({
-              isCentralOwner: false,
-              isAuthorizedAdmin:
-                staff.canManageAgenda || staff.canManageBookings || staff.canStampVip,
-              canManageAgenda: staff.canManageAgenda,
-              canManageBookings: staff.canManageBookings,
-              canStampVip: staff.canStampVip,
-              staffProfile: staff,
+              isCentralOwner: true,
+              isAuthorizedAdmin: true,
+              canManageAgenda: true,
+              canManageBookings: true,
+              canStampVip: true,
+              staffProfile: null,
             });
+          } else if (verifiedEmail) {
+            try {
+              const staff = await firestoreMod.fetchMyStaffAccess(verifiedEmail);
+
+              if (staff && staff.isActive) {
+                setAdminPermissions({
+                  isCentralOwner: false,
+                  isAuthorizedAdmin:
+                    staff.canManageAgenda || staff.canManageBookings || staff.canStampVip,
+                  canManageAgenda: staff.canManageAgenda,
+                  canManageBookings: staff.canManageBookings,
+                  canStampVip: staff.canStampVip,
+                  staffProfile: staff,
+                });
+              } else {
+                setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
+              }
+            } catch {
+              setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
+            }
           } else {
             setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
           }
-        } catch {
-          setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
-        }
-      } else {
-        setAdminPermissions(DEFAULT_ADMIN_PERMISSIONS);
-      }
 
-      let resolvedName = googleIdentity.displayName;
-      let resolvedEmail = googleIdentity.email;
-      let resolvedPhone = '';
-      let docExists = false;
-      let resolvedConsent = false;
+          let resolvedName = googleIdentity.displayName;
+          let resolvedEmail = googleIdentity.email;
+          let resolvedPhone = '';
+          let docExists = false;
+          let resolvedConsent = false;
 
-      let loadedData: LoyaltyData = {
-        stamps: 0,
-        rewardsClaimed: 0,
-        history: [],
-      };
+          let loadedData: LoyaltyData = {
+            stamps: 0,
+            rewardsClaimed: 0,
+            history: [],
+          };
 
-      if (db) {
-        try {
-          const existingProfile = await fetchClientVipProfile(firebaseUser.uid);
+          if (firebaseMod.db) {
+            try {
+              const existingProfile = await firestoreMod.fetchClientVipProfile(firebaseUser.uid);
 
-          if (existingProfile) {
-            docExists = true;
-            loadedData = {
-              stamps: existingProfile.stamps,
-              rewardsClaimed: existingProfile.rewardsClaimed,
-              history: existingProfile.history,
-            };
+              if (existingProfile) {
+                docExists = true;
+                loadedData = {
+                  stamps: existingProfile.stamps,
+                  rewardsClaimed: existingProfile.rewardsClaimed,
+                  history: existingProfile.history,
+                };
 
-            const existingName = existingProfile.displayName.trim();
+                const existingName = existingProfile.displayName.trim();
 
-            resolvedName =
-              existingName && existingName !== 'Clienta VIP'
-                ? existingName
-                : googleIdentity.displayName || '';
-            resolvedEmail = existingProfile.email.trim() || googleIdentity.email;
-            resolvedPhone = (existingProfile.phone || '').trim();
-            resolvedConsent = Boolean(existingProfile.dataConsentAccepted);
+                resolvedName =
+                  existingName && existingName !== 'Clienta VIP'
+                    ? existingName
+                    : googleIdentity.displayName || '';
+                resolvedEmail = existingProfile.email.trim() || googleIdentity.email;
+                resolvedPhone = (existingProfile.phone || '').trim();
+                resolvedConsent = Boolean(existingProfile.dataConsentAccepted);
+              }
+            } catch (err) {
+              console.warn('Could not fetch loyalty from Firestore:', err);
+            }
           }
-        } catch (err) {
-          console.warn('Could not fetch loyalty from Firestore:', err);
+
+          if (cancelled) return;
+
+          setHasVipCard(docExists);
+          setDataConsentAccepted(resolvedConsent);
+          setProfileName(resolvedName);
+          setProfileEmail(resolvedEmail);
+          setProfilePhone(resolvedPhone);
+          setLoyalty(loadedData);
+
+          if (docExists) {
+            localStorage.setItem(`meraki_loyalty_${firebaseUser.uid}`, JSON.stringify(loadedData));
+          }
+
+          setLoading(false);
+        });
+      } catch {
+        if (!cancelled) {
+          setLoading(false);
         }
       }
+    };
 
-      setHasVipCard(docExists);
-      setDataConsentAccepted(resolvedConsent);
-      setProfileName(resolvedName);
-      setProfileEmail(resolvedEmail);
-      setProfilePhone(resolvedPhone);
-      setLoyalty(loadedData);
+    if (isAdminInitialPath) {
+      void connectFirebaseAuth();
+    } else {
+      cancelIdle = scheduleWhenIdle(() => {
+        void connectFirebaseAuth();
+      }, 1700);
+    }
 
-      if (docExists) {
-        localStorage.setItem(`meraki_loyalty_${firebaseUser.uid}`, JSON.stringify(loadedData));
-      }
-
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
+    return () => {
+      cancelled = true;
+      unsubscribeAuth?.();
+      cancelIdle?.();
+    };
+  }, [isAdminInitialPath]);
 
   const needsVipRegistration = Boolean(
     user &&
@@ -274,12 +314,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const login = async () => {
+    const { loginWithGoogle } = await import('../services/firebase');
     const firebaseUser = await loginWithGoogle();
 
     setUser(firebaseUser);
   };
 
   const logout = async () => {
+    const { logoutUser } = await import('../services/firebase');
+
     await logoutUser();
     setUser(null);
     setLoyalty({ stamps: 0, rewardsClaimed: 0, history: [] });
@@ -314,6 +357,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const googleIdentity = await resolveGoogleIdentity(user);
     const photoURL = (user.photoURL || googleIdentity.photoURL || '').trim().slice(0, 500);
+
+    const [{ db }, { saveClientVipProfileWithConsent }] = await Promise.all([
+      import('../services/firebase'),
+      import('../services/merakiFirestore'),
+    ]);
 
     let nextLoyalty = loyalty;
 
@@ -364,6 +412,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const googleIdentity = await resolveGoogleIdentity(user);
     const photoURL = (user.photoURL || googleIdentity.photoURL || '').trim().slice(0, 500);
 
+    const [{ db }, { saveClientVipProfileWithConsent }] = await Promise.all([
+      import('../services/firebase'),
+      import('../services/merakiFirestore'),
+    ]);
+
     if (db) {
       const savedProfile = await saveClientVipProfileWithConsent({
         uid: user.uid,
@@ -395,6 +448,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const googleIdentity = await resolveGoogleIdentity(user);
     const fallbackPhoto = (user.photoURL || googleIdentity.photoURL || '').trim().slice(0, 500);
+
+    const [{ db }, { redeemClientVipReward }] = await Promise.all([
+      import('../services/firebase'),
+      import('../services/merakiFirestore'),
+    ]);
 
     if (db) {
       try {

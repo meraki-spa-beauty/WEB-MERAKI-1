@@ -1,50 +1,82 @@
 import * as THREE from 'three';
 
-export interface MerakiMatteMaterials {
-  terracottaMatte: THREE.MeshPhysicalMaterial;
-  terracottaDeepMatte: THREE.MeshPhysicalMaterial;
-  bisquePorcelain: THREE.MeshPhysicalMaterial;
-  sageCeramic: THREE.MeshPhysicalMaterial;
-  emeraldArch: THREE.MeshPhysicalMaterial;
-  travertineDark: THREE.MeshStandardMaterial;
-  travertineLight: THREE.MeshStandardMaterial;
-  basaltStone: THREE.MeshPhysicalMaterial;
+export type BookingMaterialStep = 'select' | 'schedule' | 'relax';
+
+export interface SelectStepMaterials {
   linenCover: THREE.MeshStandardMaterial;
-  linenCream: THREE.MeshStandardMaterial;
-  frostedGlassSage: THREE.MeshPhysicalMaterial;
-  soyWaxMatte: THREE.MeshPhysicalMaterial;
-  flameGlow: THREE.MeshStandardMaterial;
-  aromaRibbon: THREE.MeshPhysicalMaterial;
-  eucalyptusMatte: THREE.MeshPhysicalMaterial;
-  espressoWood: THREE.MeshStandardMaterial;
   satinGold: THREE.MeshStandardMaterial;
   catalogLeftPage: THREE.MeshStandardMaterial;
   catalogRightPage: THREE.MeshStandardMaterial;
-  merakiCrestFace: THREE.MeshStandardMaterial;
-  clockDialFace: THREE.MeshStandardMaterial;
-  calendarSheetFace: THREE.MeshStandardMaterial;
-  yapeBadgeFace: THREE.MeshStandardMaterial;
-  botanicalSealFace: THREE.MeshStandardMaterial;
+  terracottaDeepMatte: THREE.MeshStandardMaterial;
+  terracottaMatte: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
+export interface ScheduleStepMaterials {
+  bisquePorcelain: THREE.MeshStandardMaterial;
+  satinGold: THREE.MeshStandardMaterial;
+  clockDialFace: THREE.MeshStandardMaterial;
+  travertineDark: THREE.MeshStandardMaterial;
+  terracottaDeepMatte: THREE.MeshStandardMaterial;
+  dispose: () => void;
+}
+
+export interface RelaxStepMaterials {
+  terracottaMatte: THREE.MeshStandardMaterial;
+  satinGold: THREE.MeshStandardMaterial;
+  soyWaxMatte: THREE.MeshStandardMaterial;
+  espressoWood: THREE.MeshStandardMaterial;
+  flameGlow: THREE.MeshStandardMaterial;
+  aromaRibbon: THREE.MeshStandardMaterial;
+  dispose: () => void;
+}
+
+export type StepMaterialsMap = {
+  select: SelectStepMaterials;
+  schedule: ScheduleStepMaterials;
+  relax: RelaxStepMaterials;
+};
+
+const cachedCanvasSources = new Map<string, HTMLCanvasElement>();
+
+function getOrCreateCanvas(
+  key: string,
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+): HTMLCanvasElement {
+  const existing = cachedCanvasSources.get(key);
+
+  if (existing) {
+    return existing;
+  }
+
+  const canvas = document.createElement('canvas');
+
+  canvas.width = width;
+  canvas.height = height;
+
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    draw(ctx, width, height);
+  }
+
+  cachedCanvasSources.set(key, canvas);
+
+  return canvas;
+}
+
 function createMineralGrainTexture(
+  key: string,
   size: number,
   minValue: number,
   maxValue: number,
   repeat: number,
   anisotropy: number,
 ): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = size;
-  canvas.height = size;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    const img = ctx.createImageData(size, size);
-
+  const canvas = getOrCreateCanvas(key, size, size, (ctx, w, h) => {
+    const img = ctx.createImageData(w, h);
     const span = maxValue - minValue;
 
     let seed = 42197;
@@ -53,9 +85,7 @@ function createMineralGrainTexture(
       seed = (seed * 1664525 + 1013904223) >>> 0;
 
       const n1 = (seed & 0xff) / 255;
-
       const n2 = ((seed >>> 8) & 0xff) / 255;
-
       const val = Math.round(minValue + (n1 * 0.65 + n2 * 0.35) * span);
 
       img.data[i] = val;
@@ -65,7 +95,7 @@ function createMineralGrainTexture(
     }
 
     ctx.putImageData(img, 0, 0);
-  }
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
 
@@ -79,29 +109,20 @@ function createMineralGrainTexture(
 }
 
 function createLinenWeaveBumpTexture(anisotropy: number): THREE.CanvasTexture {
-  const size = 256;
-
-  const canvas = document.createElement('canvas');
-
-  canvas.width = size;
-  canvas.height = size;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
+  const canvas = getOrCreateCanvas('linen-bump-128', 128, 128, (ctx, w, h) => {
     ctx.fillStyle = '#808080';
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, w, h);
 
-    for (let y = 0; y < size; y += 4) {
+    for (let y = 0; y < h; y += 4) {
       ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)';
-      ctx.fillRect(0, y, size, 2);
+      ctx.fillRect(0, y, w, 2);
     }
 
-    for (let x = 0; x < size; x += 4) {
+    for (let x = 0; x < w; x += 4) {
       ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.11)';
-      ctx.fillRect(x, 0, 2, size);
+      ctx.fillRect(x, 0, 2, h);
     }
-  }
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
 
@@ -143,14 +164,10 @@ function drawMiniLotusMark(
 }
 
 function createCatalogLeftTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = getOrCreateCanvas('catalog-left-512', 512, 682, (ctx, w, h) => {
+    ctx.save();
+    ctx.scale(w / 768, h / 1024);
 
-  canvas.width = 768;
-  canvas.height = 1024;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
     ctx.fillStyle = '#FAF5EC';
     ctx.fillRect(0, 0, 768, 1024);
 
@@ -207,7 +224,8 @@ function createCatalogLeftTexture(anisotropy: number): THREE.CanvasTexture {
     ctx.textAlign = 'center';
     ctx.font = '600 20px system-ui, sans-serif';
     ctx.fillText('PUEBLO LIBRE · LIMA', 384, 932);
-  }
+    ctx.restore();
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
 
@@ -218,14 +236,10 @@ function createCatalogLeftTexture(anisotropy: number): THREE.CanvasTexture {
 }
 
 function createCatalogRightTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = getOrCreateCanvas('catalog-right-512', 512, 682, (ctx, w, h) => {
+    ctx.save();
+    ctx.scale(w / 768, h / 1024);
 
-  canvas.width = 768;
-  canvas.height = 1024;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
     ctx.fillStyle = '#F6EFE4';
     ctx.fillRect(0, 0, 768, 1024);
 
@@ -279,55 +293,8 @@ function createCatalogRightTexture(anisotropy: number): THREE.CanvasTexture {
     ctx.textAlign = 'center';
     ctx.font = '600 21px system-ui, sans-serif';
     ctx.fillText('TARIFAS TRANSPARENTES', 384, 882);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = anisotropy;
-
-  return tex;
-}
-
-function createMerakiCrestTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = 768;
-  canvas.height = 768;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#FAF3E7';
-    ctx.fillRect(0, 0, 768, 768);
-
-    ctx.strokeStyle = '#C99679';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.arc(384, 384, 342, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(43,58,43,0.28)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(384, 384, 304, 0, Math.PI * 2);
-    ctx.stroke();
-
-    drawMiniLotusMark(ctx, 384, 304, 2.5, '#8A4E2E');
-
-    ctx.fillStyle = '#263526';
-    ctx.textAlign = 'center';
-    ctx.font = '600 94px Georgia, serif';
-    ctx.fillText('MERAKI', 384, 434);
-
-    ctx.fillStyle = '#7E4829';
-    ctx.font = '600 28px system-ui, sans-serif';
-    ctx.fillText('ESTUDIO & DOMICILIO', 384, 492);
-
-    ctx.fillStyle = '#4E5D4E';
-    ctx.font = '600 22px system-ui, sans-serif';
-    ctx.fillText('LIMA · BIENESTAR BOTÁNICO', 384, 548);
-  }
+    ctx.restore();
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
 
@@ -338,14 +305,10 @@ function createMerakiCrestTexture(anisotropy: number): THREE.CanvasTexture {
 }
 
 function createClockDialTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
+  const canvas = getOrCreateCanvas('clock-dial-512', 512, 512, (ctx, w, h) => {
+    ctx.save();
+    ctx.scale(w / 768, h / 768);
 
-  canvas.width = 768;
-  canvas.height = 768;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
     ctx.fillStyle = '#FAF5EC';
     ctx.fillRect(0, 0, 768, 768);
 
@@ -355,7 +318,6 @@ function createClockDialTexture(anisotropy: number): THREE.CanvasTexture {
     ctx.arc(384, 384, 348, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Service hours golden-terracotta band (6:00 to 20:00 highlights)
     ctx.strokeStyle = 'rgba(196, 128, 92, 0.28)';
     ctx.lineWidth = 34;
     ctx.beginPath();
@@ -364,9 +326,7 @@ function createClockDialTexture(anisotropy: number): THREE.CanvasTexture {
 
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2 - Math.PI / 2;
-
       const inner = i % 3 === 0 ? 286 : 304;
-
       const outer = 324;
 
       ctx.strokeStyle = i % 3 === 0 ? '#263526' : '#8A4E2E';
@@ -393,7 +353,8 @@ function createClockDialTexture(anisotropy: number): THREE.CanvasTexture {
     ctx.fillStyle = '#263526';
     ctx.font = '600 22px system-ui, sans-serif';
     ctx.fillText('06:00 – 20:00', 384, 502);
-  }
+    ctx.restore();
+  });
 
   const tex = new THREE.CanvasTexture(canvas);
 
@@ -403,259 +364,12 @@ function createClockDialTexture(anisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
-function createCalendarSheetTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = 768;
-  canvas.height = 896;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#FAF5EC';
-    ctx.fillRect(0, 0, 768, 896);
-
-    ctx.fillStyle = '#8A4E2E';
-    ctx.fillRect(0, 0, 768, 186);
-
-    ctx.fillStyle = '#FFF2DE';
-    ctx.textAlign = 'center';
-    ctx.font = '700 34px system-ui, sans-serif';
-    ctx.fillText('AGENDA MERAKI', 384, 86);
-
-    ctx.font = '500 24px Georgia, serif';
-    ctx.fillText('ESTUDIO & DOMICILIO · LIMA', 384, 136);
-
-    const weekdays = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-
-    ctx.fillStyle = '#4A574A';
-    ctx.font = '700 24px system-ui, sans-serif';
-
-    weekdays.forEach((day, idx) => {
-      ctx.fillText(day, 108 + idx * 92, 260);
-    });
-
-    for (let row = 0; row < 4; row++) {
-      for (let col = 0; col < 7; col++) {
-        const dayNum = row * 7 + col + 1;
-
-        const cx = 108 + col * 92;
-
-        const cy = 342 + row * 104;
-
-        const isSelected = row === 1 && col === 4;
-
-        if (isSelected) {
-          ctx.fillStyle = '#E4B89B';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = isSelected ? '#1E2A1E' : '#2E3B2E';
-        ctx.font = isSelected ? '700 30px Georgia, serif' : '500 28px Georgia, serif';
-        ctx.fillText(String(dayNum), cx, cy + 10);
-      }
-    }
-
-    ctx.strokeStyle = 'rgba(43,58,43,0.16)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(86, 738);
-    ctx.lineTo(682, 738);
-    ctx.stroke();
-
-    ctx.fillStyle = '#7E4829';
-    ctx.font = '600 26px system-ui, sans-serif';
-    ctx.fillText('RESERVA PREVIA · 10:30 AM', 384, 804);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = anisotropy;
-
-  return tex;
-}
-
-function createYapeBadgeTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = 640;
-  canvas.height = 420;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#6A2E58';
-    ctx.fillRect(0, 0, 640, 420);
-
-    ctx.strokeStyle = '#E4B89B';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(22, 22, 596, 376);
-
-    ctx.fillStyle = '#FFF2DE';
-    ctx.textAlign = 'center';
-    ctx.font = '700 94px Georgia, serif';
-    ctx.fillText('40%', 320, 178);
-
-    ctx.fillStyle = '#E4B89B';
-    ctx.font = '700 34px system-ui, sans-serif';
-    ctx.fillText('ADELANTO YAPE', 320, 246);
-
-    ctx.fillStyle = 'rgba(255,242,222,0.86)';
-    ctx.font = '500 24px system-ui, sans-serif';
-    ctx.fillText('CONFIRMACIÓN WHATSAPP', 320, 314);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = anisotropy;
-
-  return tex;
-}
-
-function createBotanicalSealTexture(anisotropy: number): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-
-  canvas.width = 512;
-  canvas.height = 512;
-
-  const ctx = canvas.getContext('2d');
-
-  if (ctx) {
-    ctx.fillStyle = '#D5A688';
-    ctx.fillRect(0, 0, 512, 512);
-
-    ctx.strokeStyle = '#263526';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(256, 256, 224, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(38,53,38,0.4)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(256, 256, 186, 0, Math.PI * 2);
-    ctx.stroke();
-
-    drawMiniLotusMark(ctx, 256, 206, 1.85, '#263526');
-
-    ctx.fillStyle = '#263526';
-    ctx.textAlign = 'center';
-    ctx.font = '700 44px Georgia, serif';
-    ctx.fillText('MERAKI', 256, 294);
-
-    ctx.font = '600 18px system-ui, sans-serif';
-    ctx.fillText('PUEBLO LIBRE · DOMICILIO', 256, 344);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = anisotropy;
-
-  return tex;
-}
-
-export function createMerakiMatteMaterials(maxAnisotropy: number): MerakiMatteMaterials {
-  const ceramicGrain = createMineralGrainTexture(256, 175, 245, 3, maxAnisotropy);
-
-  const stoneBump = createMineralGrainTexture(256, 100, 235, 3, maxAnisotropy);
-
+export function createSelectStepMaterials(maxAnisotropy: number): SelectStepMaterials {
+  const ceramicGrain = createMineralGrainTexture('grain-128', 128, 175, 245, 3, maxAnisotropy);
+  const stoneBump = createMineralGrainTexture('stone-128', 128, 100, 235, 3, maxAnisotropy);
   const linenBump = createLinenWeaveBumpTexture(maxAnisotropy);
-
   const catalogLeftTex = createCatalogLeftTexture(maxAnisotropy);
-
   const catalogRightTex = createCatalogRightTexture(maxAnisotropy);
-
-  const merakiCrestTex = createMerakiCrestTexture(maxAnisotropy);
-
-  const clockDialTex = createClockDialTexture(maxAnisotropy);
-
-  const calendarSheetTex = createCalendarSheetTexture(maxAnisotropy);
-
-  const yapeBadgeTex = createYapeBadgeTexture(maxAnisotropy);
-
-  const botanicalSealTex = createBotanicalSealTexture(maxAnisotropy);
-
-  const terracottaMatte = new THREE.MeshPhysicalMaterial({
-    color: '#D5A688',
-    roughness: 0.78,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.008,
-    metalness: 0.02,
-    clearcoat: 0.05,
-  });
-
-  const terracottaDeepMatte = new THREE.MeshPhysicalMaterial({
-    color: '#A96D4B',
-    roughness: 0.82,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.01,
-    metalness: 0.02,
-    clearcoat: 0.04,
-  });
-
-  const bisquePorcelain = new THREE.MeshPhysicalMaterial({
-    color: '#F3ECE0',
-    roughness: 0.74,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.005,
-    metalness: 0.01,
-    clearcoat: 0.08,
-  });
-
-  const sageCeramic = new THREE.MeshPhysicalMaterial({
-    color: '#6E856B',
-    roughness: 0.76,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.007,
-    metalness: 0.02,
-    clearcoat: 0.06,
-  });
-
-  const emeraldArch = new THREE.MeshPhysicalMaterial({
-    color: '#344934',
-    roughness: 0.84,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.008,
-    metalness: 0.02,
-  });
-
-  const travertineDark = new THREE.MeshStandardMaterial({
-    color: '#2A3A2A',
-    roughness: 0.88,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.012,
-    metalness: 0.02,
-  });
-
-  const travertineLight = new THREE.MeshStandardMaterial({
-    color: '#E5DCCD',
-    roughness: 0.86,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.012,
-    metalness: 0.01,
-  });
-
-  const basaltStone = new THREE.MeshPhysicalMaterial({
-    color: '#3A413B',
-    roughness: 0.84,
-    roughnessMap: ceramicGrain,
-    bumpMap: stoneBump,
-    bumpScale: 0.015,
-    metalness: 0.04,
-    clearcoat: 0.06,
-  });
 
   const linenCover = new THREE.MeshStandardMaterial({
     color: '#465B46',
@@ -663,63 +377,6 @@ export function createMerakiMatteMaterials(maxAnisotropy: number): MerakiMatteMa
     bumpMap: linenBump,
     bumpScale: 0.014,
     metalness: 0.01,
-  });
-
-  const linenCream = new THREE.MeshStandardMaterial({
-    color: '#EFE6D8',
-    roughness: 0.92,
-    bumpMap: linenBump,
-    bumpScale: 0.014,
-    metalness: 0.0,
-  });
-
-  const frostedGlassSage = new THREE.MeshPhysicalMaterial({
-    color: '#738C70',
-    roughness: 0.62,
-    roughnessMap: ceramicGrain,
-    metalness: 0.03,
-    clearcoat: 0.14,
-  });
-
-  const soyWaxMatte = new THREE.MeshPhysicalMaterial({
-    color: '#F7EFE2',
-    emissive: '#FFB66E',
-    emissiveIntensity: 0.14,
-    roughness: 0.72,
-    metalness: 0.0,
-    clearcoat: 0.05,
-  });
-
-  const flameGlow = new THREE.MeshStandardMaterial({
-    color: '#FFE6B0',
-    emissive: '#FF9838',
-    emissiveIntensity: 1.85,
-    roughness: 0.35,
-  });
-
-  const aromaRibbon = new THREE.MeshPhysicalMaterial({
-    color: '#FFF5E8',
-    emissive: '#E4B89B',
-    emissiveIntensity: 0.18,
-    roughness: 0.68,
-    transparent: true,
-    opacity: 0.46,
-    depthWrite: false,
-  });
-
-  const eucalyptusMatte = new THREE.MeshPhysicalMaterial({
-    color: '#5E7A5B',
-    roughness: 0.76,
-    roughnessMap: ceramicGrain,
-    clearcoat: 0.04,
-  });
-
-  const espressoWood = new THREE.MeshStandardMaterial({
-    color: '#3B2B23',
-    roughness: 0.82,
-    bumpMap: stoneBump,
-    bumpScale: 0.01,
-    metalness: 0.02,
   });
 
   const satinGold = new THREE.MeshStandardMaterial({
@@ -744,61 +401,31 @@ export function createMerakiMatteMaterials(maxAnisotropy: number): MerakiMatteMa
     metalness: 0.0,
   });
 
-  const merakiCrestFace = new THREE.MeshStandardMaterial({
-    map: merakiCrestTex,
-    roughness: 0.72,
-    metalness: 0.04,
-  });
-
-  const clockDialFace = new THREE.MeshStandardMaterial({
-    map: clockDialTex,
-    roughness: 0.78,
+  const terracottaDeepMatte = new THREE.MeshStandardMaterial({
+    color: '#A96D4B',
+    roughness: 0.82,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.01,
     metalness: 0.02,
   });
 
-  const calendarSheetFace = new THREE.MeshStandardMaterial({
-    map: calendarSheetTex,
-    roughness: 0.86,
-    metalness: 0.0,
-  });
-
-  const yapeBadgeFace = new THREE.MeshStandardMaterial({
-    map: yapeBadgeTex,
-    roughness: 0.72,
-    metalness: 0.04,
-  });
-
-  const botanicalSealFace = new THREE.MeshStandardMaterial({
-    map: botanicalSealTex,
-    roughness: 0.68,
-    metalness: 0.12,
+  const terracottaMatte = new THREE.MeshStandardMaterial({
+    color: '#D5A688',
+    roughness: 0.78,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.008,
+    metalness: 0.02,
   });
 
   const allMaterials: THREE.Material[] = [
-    terracottaMatte,
-    terracottaDeepMatte,
-    bisquePorcelain,
-    sageCeramic,
-    emeraldArch,
-    travertineDark,
-    travertineLight,
-    basaltStone,
     linenCover,
-    linenCream,
-    frostedGlassSage,
-    soyWaxMatte,
-    flameGlow,
-    aromaRibbon,
-    eucalyptusMatte,
-    espressoWood,
     satinGold,
     catalogLeftPage,
     catalogRightPage,
-    merakiCrestFace,
-    clockDialFace,
-    calendarSheetFace,
-    yapeBadgeFace,
-    botanicalSealFace,
+    terracottaDeepMatte,
+    terracottaMatte,
   ];
 
   const allTextures: THREE.Texture[] = [
@@ -807,46 +434,165 @@ export function createMerakiMatteMaterials(maxAnisotropy: number): MerakiMatteMa
     linenBump,
     catalogLeftTex,
     catalogRightTex,
-    merakiCrestTex,
-    clockDialTex,
-    calendarSheetTex,
-    yapeBadgeTex,
-    botanicalSealTex,
   ];
 
   return {
-    terracottaMatte,
-    terracottaDeepMatte,
-    bisquePorcelain,
-    sageCeramic,
-    emeraldArch,
-    travertineDark,
-    travertineLight,
-    basaltStone,
     linenCover,
-    linenCream,
-    frostedGlassSage,
-    soyWaxMatte,
-    flameGlow,
-    aromaRibbon,
-    eucalyptusMatte,
-    espressoWood,
     satinGold,
     catalogLeftPage,
     catalogRightPage,
-    merakiCrestFace,
-    clockDialFace,
-    calendarSheetFace,
-    yapeBadgeFace,
-    botanicalSealFace,
+    terracottaDeepMatte,
+    terracottaMatte,
     dispose: () => {
-      for (const mat of allMaterials) {
-        mat.dispose();
-      }
+      for (const mat of allMaterials) mat.dispose();
 
-      for (const tex of allTextures) {
-        tex.dispose();
-      }
+      for (const tex of allTextures) tex.dispose();
+    },
+  };
+}
+
+export function createScheduleStepMaterials(maxAnisotropy: number): ScheduleStepMaterials {
+  const ceramicGrain = createMineralGrainTexture('grain-128', 128, 175, 245, 3, maxAnisotropy);
+  const stoneBump = createMineralGrainTexture('stone-128', 128, 100, 235, 3, maxAnisotropy);
+  const clockDialTex = createClockDialTexture(maxAnisotropy);
+
+  const bisquePorcelain = new THREE.MeshStandardMaterial({
+    color: '#F3ECE0',
+    roughness: 0.72,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.005,
+    metalness: 0.02,
+  });
+
+  const satinGold = new THREE.MeshStandardMaterial({
+    color: '#D5A978',
+    roughness: 0.36,
+    metalness: 0.82,
+  });
+
+  const clockDialFace = new THREE.MeshStandardMaterial({
+    map: clockDialTex,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+
+  const travertineDark = new THREE.MeshStandardMaterial({
+    color: '#2A3A2A',
+    roughness: 0.88,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.012,
+    metalness: 0.02,
+  });
+
+  const terracottaDeepMatte = new THREE.MeshStandardMaterial({
+    color: '#A96D4B',
+    roughness: 0.82,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.01,
+    metalness: 0.02,
+  });
+
+  const allMaterials: THREE.Material[] = [
+    bisquePorcelain,
+    satinGold,
+    clockDialFace,
+    travertineDark,
+    terracottaDeepMatte,
+  ];
+
+  const allTextures: THREE.Texture[] = [ceramicGrain, stoneBump, clockDialTex];
+
+  return {
+    bisquePorcelain,
+    satinGold,
+    clockDialFace,
+    travertineDark,
+    terracottaDeepMatte,
+    dispose: () => {
+      for (const mat of allMaterials) mat.dispose();
+
+      for (const tex of allTextures) tex.dispose();
+    },
+  };
+}
+
+export function createRelaxStepMaterials(maxAnisotropy: number): RelaxStepMaterials {
+  const ceramicGrain = createMineralGrainTexture('grain-128', 128, 175, 245, 3, maxAnisotropy);
+  const stoneBump = createMineralGrainTexture('stone-128', 128, 100, 235, 3, maxAnisotropy);
+
+  const terracottaMatte = new THREE.MeshStandardMaterial({
+    color: '#D5A688',
+    roughness: 0.78,
+    roughnessMap: ceramicGrain,
+    bumpMap: stoneBump,
+    bumpScale: 0.008,
+    metalness: 0.02,
+  });
+
+  const satinGold = new THREE.MeshStandardMaterial({
+    color: '#D5A978',
+    roughness: 0.36,
+    metalness: 0.82,
+  });
+
+  const soyWaxMatte = new THREE.MeshStandardMaterial({
+    color: '#F7EFE2',
+    emissive: '#FFB66E',
+    emissiveIntensity: 0.14,
+    roughness: 0.72,
+    metalness: 0.0,
+  });
+
+  const espressoWood = new THREE.MeshStandardMaterial({
+    color: '#3B2B23',
+    roughness: 0.82,
+    bumpMap: stoneBump,
+    bumpScale: 0.01,
+    metalness: 0.02,
+  });
+
+  const flameGlow = new THREE.MeshStandardMaterial({
+    color: '#FFE6B0',
+    emissive: '#FF9838',
+    emissiveIntensity: 1.85,
+    roughness: 0.35,
+  });
+
+  const aromaRibbon = new THREE.MeshStandardMaterial({
+    color: '#FFF5E8',
+    emissive: '#E4B89B',
+    emissiveIntensity: 0.18,
+    roughness: 0.68,
+    transparent: true,
+    opacity: 0.46,
+    depthWrite: false,
+  });
+
+  const allMaterials: THREE.Material[] = [
+    terracottaMatte,
+    satinGold,
+    soyWaxMatte,
+    espressoWood,
+    flameGlow,
+    aromaRibbon,
+  ];
+
+  const allTextures: THREE.Texture[] = [ceramicGrain, stoneBump];
+
+  return {
+    terracottaMatte,
+    satinGold,
+    soyWaxMatte,
+    espressoWood,
+    flameGlow,
+    aromaRibbon,
+    dispose: () => {
+      for (const mat of allMaterials) mat.dispose();
+
+      for (const tex of allTextures) tex.dispose();
     },
   };
 }

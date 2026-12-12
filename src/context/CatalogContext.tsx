@@ -1,10 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { CatalogService, ServiceCategory } from '../types';
 import { CATALOG_SERVICES, CATEGORIES_DATA } from '../data/catalog';
-import {
-  fetchCatalogServicesFromFirestore,
-  saveCatalogServiceToFirestore,
-} from '../services/merakiFirestore';
+import { scheduleWhenIdle } from '../utils/idleSchedule';
 import { normalizeLocalAssetUrl } from '../utils/imageOptimizer';
 
 export interface CatalogCategorySummary {
@@ -113,12 +110,14 @@ export function collectServiceGalleryImages(service: CatalogService): string[] {
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [cloudOverrides, setCloudOverrides] = useState<CatalogService[]>([]);
-  const [loadingCatalog, setLoadingCatalog] = useState<boolean>(true);
+  // Bundled static catalog renders immediately without waiting for network or Firebase SDK
+  const [loadingCatalog, setLoadingCatalog] = useState<boolean>(false);
 
   const refreshCatalog = useCallback(async () => {
     setLoadingCatalog(true);
 
     try {
+      const { fetchCatalogServicesFromFirestore } = await import('../services/merakiFirestore');
       const list = await fetchCatalogServicesFromFirestore();
 
       setCloudOverrides(list);
@@ -128,7 +127,37 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshCatalog();
+    let cancelled = false;
+    let cancelIdle: (() => void) | null = null;
+
+    const syncOverridesInBackground = () => {
+      if (cancelled) return;
+
+      void import('../services/merakiFirestore')
+        .then(({ fetchCatalogServicesFromFirestore }) => fetchCatalogServicesFromFirestore())
+        .then((list) => {
+          if (!cancelled && list.length > 0) {
+            setCloudOverrides(list);
+          }
+        })
+        .catch(() => {
+          // Static catalog remains authoritative when offline or unreachable
+        });
+    };
+
+    const isAdminRoute =
+      typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+
+    if (isAdminRoute) {
+      void refreshCatalog();
+    } else {
+      cancelIdle = scheduleWhenIdle(syncOverridesInBackground, 1800);
+    }
+
+    return () => {
+      cancelled = true;
+      cancelIdle?.();
+    };
   }, [refreshCatalog]);
 
   const upsertServiceInState = useCallback((saved: CatalogService) => {
@@ -155,6 +184,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const saveService = useCallback(
     async (service: CatalogService, actorEmail: string): Promise<CatalogService> => {
+      const { saveCatalogServiceToFirestore } = await import('../services/merakiFirestore');
       const saved = await saveCatalogServiceToFirestore(service, actorEmail);
 
       upsertServiceInState(saved);
@@ -166,6 +196,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
   const toggleServiceActive = useCallback(
     async (service: CatalogService, active: boolean, actorEmail: string): Promise<CatalogService> => {
+      const { saveCatalogServiceToFirestore } = await import('../services/merakiFirestore');
+
       const saved = await saveCatalogServiceToFirestore(
         {
           ...service,

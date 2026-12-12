@@ -5,7 +5,6 @@ import {
   buildBookingObjectsScene,
   type BookingStepKind,
 } from './booking3d/buildBookingObjects';
-import { createMerakiMatteMaterials } from './booking3d/materialsAndTextures';
 
 interface BookingStepScene3DProps {
   type: BookingStepKind;
@@ -27,26 +26,35 @@ const STEP_FALLBACK_LABELS: Record<BookingStepKind, { title: string; detail: str
   },
 };
 
+let cachedSoftwareWebGL: boolean | null = null;
+
 function detectSoftwareWebGL(): boolean {
+  if (cachedSoftwareWebGL !== null) {
+    return cachedSoftwareWebGL;
+  }
+
   try {
     const probeCanvas = document.createElement('canvas');
-
     const gl = probeCanvas.getContext('webgl2');
 
     if (!gl) {
+      cachedSoftwareWebGL = true;
+
       return true;
     }
 
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-
     const param = debugInfo ? debugInfo.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-
     const rendererName = String(gl.getParameter(param));
 
     gl.getExtension('WEBGL_lose_context')?.loseContext();
 
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(rendererName);
+    cachedSoftwareWebGL = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(rendererName);
+
+    return cachedSoftwareWebGL;
   } catch {
+    cachedSoftwareWebGL = true;
+
     return true;
   }
 }
@@ -109,9 +117,7 @@ function MatteArchitecturalFallback({ type, compact = false }: BookingStepScene3
 
 export function BookingStepScene3D({ type, compact = false }: BookingStepScene3DProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-
   const mountRef = useRef<HTMLDivElement | null>(null);
-
   const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const [useStaticFallback, setUseStaticFallback] = useState<boolean>(() => {
@@ -138,7 +144,6 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     }
 
     const containerEl = containerRef.current;
-
     const mountEl = mountRef.current;
 
     if (!containerEl || !mountEl) {
@@ -169,9 +174,7 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const minSize = compact ? 132 : 240;
-
     const initialWidth = Math.max(containerEl.clientWidth, minSize);
-
     const initialHeight = Math.max(containerEl.clientHeight, minSize);
 
     renderer.setSize(initialWidth, initialHeight);
@@ -185,14 +188,11 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     mountEl.appendChild(canvas);
 
     const scene = new THREE.Scene();
-
     const camera = new THREE.PerspectiveCamera(34, initialWidth / initialHeight, 0.1, 30);
 
     const updateCameraFraming = (width: number, height: number) => {
       const aspect = Math.max(width, 1) / Math.max(height, 1);
-
       const baseDistance = compact ? 3.55 : 3.4;
-
       const tightDistance = compact ? 3.65 : 3.5;
 
       camera.aspect = aspect;
@@ -208,9 +208,7 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     updateCameraFraming(initialWidth, initialHeight);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
-
     const roomEnv = new RoomEnvironment();
-
     const envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
 
     scene.environment = envRenderTarget.texture;
@@ -223,11 +221,12 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight('#FFF1DE', 1.82);
+    const shadowSize = compact ? 512 : 1024;
 
     keyLight.position.set(2.8, 3.9, 3.6);
     keyLight.castShadow = !isSoftwareGl;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.mapSize.width = shadowSize;
+    keyLight.shadow.mapSize.height = shadowSize;
     keyLight.shadow.camera.near = 0.5;
     keyLight.shadow.camera.far = 12;
     keyLight.shadow.camera.left = -2.2;
@@ -243,27 +242,21 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     rimLight.position.set(-2.6, 2.1, -3.1);
     scene.add(rimLight);
 
-    const maxAnisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-
-    const materials = createMerakiMatteMaterials(maxAnisotropy);
-
-    const diorama = buildBookingObjectsScene(type, materials);
+    const maxAnisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const diorama = buildBookingObjectsScene(type, maxAnisotropy);
 
     scene.add(diorama.sceneGroup);
-
-    if (!isSoftwareGl) {
-      renderer.compile(scene, camera);
-    }
 
     const clock = new THREE.Clock();
 
     let isDisposed = false;
-
-    let isVisible = true;
-
+    let isVisible = false;
     let isContextLost = false;
-
     let frameId = 0;
+
+    // Paint one crisp initial frame immediately so the medallion is never blank when scrolled into view
+    diorama.update(0, 0.016, 0, 0);
+    renderer.render(scene, camera);
 
     const afterDraw = (callback: () => void) => {
       const rawGl = renderer.getContext();
@@ -321,7 +314,6 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
       }
 
       const delta = clock.getDelta();
-
       const elapsed = clock.getElapsedTime();
 
       diorama.update(
@@ -353,11 +345,14 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
 
     const handleResize = () => {
       const nextW = Math.max(containerEl.clientWidth, 1);
-
       const nextH = Math.max(containerEl.clientHeight, 1);
 
       updateCameraFraming(nextW, nextH);
       renderer.setSize(nextW, nextH);
+
+      if (!isVisible && !isContextLost && !isDisposed) {
+        renderer.render(scene, camera);
+      }
     };
 
     const resizeObserver = new ResizeObserver(handleResize);
@@ -380,7 +375,7 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
           stopLoop();
         }
       },
-      { threshold: 0.08 },
+      { threshold: 0.05 },
     );
 
     intersectionObserver.observe(containerEl);
@@ -393,7 +388,12 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
 
     const handleContextRestored = () => {
       isContextLost = false;
-      startLoop();
+
+      if (isVisible) {
+        startLoop();
+      } else {
+        renderer.render(scene, camera);
+      }
     };
 
     canvas.addEventListener('webglcontextlost', handleContextLost);
@@ -405,7 +405,6 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
       if (rect.width <= 0 || rect.height <= 0) return;
 
       const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-
       const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
 
       pointerTargetRef.current.x = THREE.MathUtils.clamp(nx, -1, 1);
@@ -421,8 +420,6 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
     containerEl.addEventListener('pointerleave', handlePointerLeave);
     containerEl.addEventListener('pointercancel', handlePointerLeave);
 
-    startLoop();
-
     return () => {
       isDisposed = true;
       stopLoop();
@@ -435,7 +432,6 @@ export function BookingStepScene3D({ type, compact = false }: BookingStepScene3D
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
 
       diorama.dispose();
-      materials.dispose();
       envRenderTarget.dispose();
       renderer.dispose();
 
