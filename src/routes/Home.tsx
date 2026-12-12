@@ -6,19 +6,18 @@ import {
   Calendar,
   Check,
   MapPin,
-  ShieldCheck,
   Star,
 } from 'lucide-react';
 import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { FloatingWhatsAppButton } from '../components/layout/FloatingWhatsAppButton';
 import { EditorialHeroFeed } from '../components/sections/EditorialHeroFeed';
+import { BookingJourneyPath } from '../components/sections/BookingJourneyPath';
 import { MerakiScrollCompanion, SealDock } from '../components/sections/MerakiScrollCompanion';
 import {
   SpecialtyArcPairs,
   type SpecialtyArcItem,
 } from '../components/sections/SpecialtyArcPairs';
-import { ChibiCharacter3D } from '../components/ui/ChibiCharacter3D';
 import { ScrollReveal, getStaggerDelay } from '../components/ui/ScrollReveal';
 import { TESTIMONIALS } from '../data/spaData';
 import { useBooking } from '../context/BookingContext';
@@ -26,12 +25,12 @@ import { useCatalog } from '../context/CatalogContext';
 import type { ServiceCategory } from '../types';
 
 const CATEGORY_FALLBACK_PHOTOS: Record<ServiceCategory, string> = {
-  manos: '/assets/catalog/manos-esmalte-gel.jpg',
-  pies: '/assets/catalog/pies-gel.jpg',
-  pestanas: '/assets/catalog/pestanas-lifting.jpg',
-  depilacion: '/assets/catalog/depilacion-facial-cejas.jpg',
-  masajes: '/assets/catalog/masaje-relajante.jpg',
-  faciales: '/assets/catalog/facial-profundo.jpg',
+  manos: '/assets/catalog/manos-esmalte-gel.webp',
+  pies: '/assets/catalog/pies-gel.webp',
+  pestanas: '/assets/catalog/pestanas-lifting.webp',
+  depilacion: '/assets/catalog/depilacion-facial-cejas.webp',
+  masajes: '/assets/catalog/masaje-relajante.webp',
+  faciales: '/assets/catalog/facial-profundo.webp',
 };
 
 const OPERATIONAL_POLICIES = [
@@ -207,234 +206,8 @@ export function Home() {
             </div>
           </section>
 
-          {/* 3. RECORRIDO GUIADO EN 3 PASOS ESCULTÓRICOS + POLÍTICAS CLARAS (VERDE BOTÁNICO PROFUNDO) */}
-          <section
-            aria-labelledby="home-journey-heading"
-            className="relative z-10 py-16 sm:py-20 lg:py-24 bg-[#263526] text-[#FFF2DE] text-left"
-          >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <ScrollReveal>
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
-                  <div className="max-w-2xl space-y-3">
-                    <p className="text-xs font-medium tracking-wide text-[#E4B89B]">
-                      Cómo reservar tu sesión
-                    </p>
-                    <h2
-                      id="home-journey-heading"
-                      className="font-['Cormorant_Garamond',serif] text-4xl sm:text-5xl font-semibold text-white leading-[1.08] text-balance"
-                    >
-                      De tu elección a tu cita confirmada en tres pasos simples
-                    </h2>
-                  </div>
-                  <p className="text-sm text-[#FFF2DE]/80 max-w-md leading-relaxed lg:text-right">
-                    Atención personalizada con reserva previa de 06:00 a 20:00 en nuestro estudio de Pueblo Libre o en la comodidad de tu casa u oficina.
-                  </p>
-                </div>
-              </ScrollReveal>
-
-              {/* Pasos con arquitectura editorial en dos zonas: escenario ilustrado animado + columna tipográfica */}
-              <div className="flex flex-col gap-9 sm:gap-12">
-                {/* Paso 01 (Izquierda) + Punto estratégico del sello (Derecha) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
-                  <ScrollReveal delay={0} className="lg:col-span-8">
-                    <article className="overflow-hidden rounded-tr-[56px] rounded-bl-[44px] rounded-tl-[20px] rounded-br-[20px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10 bg-[#283928]/60 flex items-center justify-center">
-                        <ChibiCharacter3D type="select" />
-                      </div>
-
-                      <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left">
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-3 pb-3 border-b border-white/12">
-                            <span className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-[#E4B89B] tabular-nums leading-none">
-                              01
-                            </span>
-                            <span className="w-6 h-px bg-[#E4B89B]/45" aria-hidden="true" />
-                            <span className="text-[11px] uppercase tracking-[0.18em] text-[#FFF2DE]/78 font-semibold">
-                              Selección
-                            </span>
-                          </div>
-
-                          <h3 className="font-['Cormorant_Garamond',serif] text-2xl sm:text-[30px] font-semibold text-white leading-[1.15]">
-                            Elige tus tratamientos
-                          </h3>
-
-                          <p className="text-sm text-[#FFF2DE]/84 leading-relaxed text-justify sm:text-left">
-                            Revisa fotografías reales, duración, detalles incluidos y precios transparentes en nuestro catálogo oficial.
-                          </p>
-                        </div>
-
-                        <div className="pt-4 border-t border-white/10">
-                          <Link
-                            to="/catalogo"
-                            className="inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors w-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
-                          >
-                            <span>Explorar el catálogo</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  </ScrollReveal>
-
-                  <div className="lg:col-span-4 flex flex-row-reverse lg:flex-row items-center justify-between lg:justify-center gap-5 px-1">
-                    <div className="text-left lg:text-right max-w-[190px] sm:max-w-[210px]">
-                      <span className="block text-[10px] uppercase tracking-[0.18em] text-[#E4B89B] font-semibold">
-                        Acceso directo
-                      </span>
-                      <p className="font-['Cormorant_Garamond',serif] text-lg italic text-[#FFF2DE]/90 leading-snug">
-                        Toca el sello en cualquier momento para agendar
-                      </p>
-                    </div>
-                    <SealDock id="journey-step-right" tone="dark" />
-                  </div>
-                </div>
-
-                {/* Punto estratégico del sello (Izquierda) + Paso 02 (Derecha, escenario invertido) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
-                  <ScrollReveal delay={100} className="lg:col-span-8 lg:order-2">
-                    <article className="overflow-hidden rounded-tl-[56px] rounded-br-[44px] rounded-tr-[20px] rounded-bl-[20px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 sm:order-2 border-b sm:border-b-0 sm:border-l border-white/10 bg-[#283928]/60 flex items-center justify-center">
-                        <ChibiCharacter3D type="schedule" />
-                      </div>
-
-                      <div className="sm:col-span-7 sm:order-1 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left sm:text-right sm:items-end">
-                        <div className="space-y-4 w-full">
-                          <div className="flex items-center sm:flex-row-reverse gap-3 pb-3 border-b border-white/12">
-                            <span className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-[#E4B89B] tabular-nums leading-none">
-                              02
-                            </span>
-                            <span className="w-6 h-px bg-[#E4B89B]/45" aria-hidden="true" />
-                            <span className="text-[11px] uppercase tracking-[0.18em] text-[#FFF2DE]/78 font-semibold">
-                              Agenda online
-                            </span>
-                          </div>
-
-                          <h3 className="font-['Cormorant_Garamond',serif] text-2xl sm:text-[30px] font-semibold text-white leading-[1.15]">
-                            Reserva fecha y horario
-                          </h3>
-
-                          <p className="text-sm text-[#FFF2DE]/84 leading-relaxed text-justify sm:text-right">
-                            Escoge estudio o domicilio, bloquea tu hora disponible y confirma con el 40% de adelanto por Yape vía WhatsApp.
-                          </p>
-                        </div>
-
-                        <div className="pt-4 border-t border-white/10 w-full flex sm:justify-end">
-                          <button
-                            type="button"
-                            onClick={() => openBooking()}
-                            className="inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors w-fit cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
-                          >
-                            <span>Consultar horarios ahora</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  </ScrollReveal>
-
-                  <div className="lg:col-span-4 lg:order-1 flex flex-row-reverse lg:flex-row items-center justify-between lg:justify-center gap-5 px-1">
-                    <SealDock id="journey-step-left" tone="dark" />
-                    <div className="text-right lg:text-left max-w-[190px] sm:max-w-[210px]">
-                      <span className="block text-[10px] uppercase tracking-[0.18em] text-[#E4B89B] font-semibold">
-                        06:00 a 20:00
-                      </span>
-                      <p className="font-['Cormorant_Garamond',serif] text-lg italic text-[#FFF2DE]/90 leading-snug">
-                        Horarios pensados para tu agenda real
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Paso 03: Arco editorial con escena de relajación + Punto puente */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-10">
-                  <ScrollReveal delay={180} className="lg:col-span-8">
-                    <article className="overflow-hidden rounded-t-[52px] rounded-b-[24px] bg-[#314331] border border-white/14 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.52)] grid grid-cols-1 sm:grid-cols-12">
-                      <div className="sm:col-span-5 border-b sm:border-b-0 sm:border-r border-white/10 bg-[#283928]/60 flex items-center justify-center">
-                        <ChibiCharacter3D type="relax" />
-                      </div>
-
-                      <div className="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6 text-left">
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-3 pb-3 border-b border-white/12">
-                            <span className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-[#E4B89B] tabular-nums leading-none">
-                              03
-                            </span>
-                            <span className="w-6 h-px bg-[#E4B89B]/45" aria-hidden="true" />
-                            <span className="text-[11px] uppercase tracking-[0.18em] text-[#FFF2DE]/78 font-semibold">
-                              Sesión Meraki
-                            </span>
-                          </div>
-
-                          <h3 className="font-['Cormorant_Garamond',serif] text-2xl sm:text-[30px] font-semibold text-white leading-[1.15]">
-                            Disfruta sin contratiempos
-                          </h3>
-
-                          <p className="text-sm text-[#FFF2DE]/84 leading-relaxed text-justify sm:text-left">
-                            Te esperamos en Calle Agustín Gamarra 515 (Pueblo Libre) o llegamos puntualmente a tu dirección con equipo esterilizado.
-                          </p>
-                        </div>
-
-                        <div className="pt-4 border-t border-white/10">
-                          <Link
-                            to="/como-reservar"
-                            className="inline-flex items-center gap-2 text-xs font-semibold text-[#E4B89B] hover:text-white transition-colors w-fit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4B89B]"
-                          >
-                            <span>Ver guía completa de reserva</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </Link>
-                        </div>
-                      </div>
-                    </article>
-                  </ScrollReveal>
-
-                  <div className="lg:col-span-4 flex flex-row-reverse lg:flex-row items-center justify-between lg:justify-center gap-5 px-1">
-                    <div className="text-left lg:text-right max-w-[185px]">
-                      <span className="block text-[10px] uppercase tracking-[0.18em] text-[#E4B89B] font-semibold">
-                        Reserva segura
-                      </span>
-                      <p className="font-['Cormorant_Garamond',serif] text-lg italic text-[#FFF2DE]/90 leading-snug">
-                        Confirmación rápida por WhatsApp
-                      </p>
-                    </div>
-                    <SealDock id="journey-step-3" tone="dark" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Franja integrada de condiciones clave */}
-              <ScrollReveal delay={100}>
-                <div className="mt-14 pt-10 border-t border-white/15">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-7">
-                    <div className="flex items-center gap-2.5 text-white">
-                      <ShieldCheck className="w-5 h-5 text-[#E4B89B] shrink-0" />
-                      <h3 className="font-['Cormorant_Garamond',serif] text-2xl font-semibold">
-                        Condiciones claras antes de tu primera cita
-                      </h3>
-                    </div>
-                    <Link
-                      to="/como-reservar"
-                      className="text-xs font-medium text-[#E4B89B] hover:text-white underline underline-offset-4 transition-colors"
-                    >
-                      Leer políticas completas
-                    </Link>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {OPERATIONAL_POLICIES.map((policy) => (
-                      <div key={policy.title} className="space-y-1.5">
-                        <h4 className="text-sm font-semibold text-white">
-                          {policy.title}
-                        </h4>
-                        <p className="text-xs text-[#FFF2DE]/78 leading-relaxed">
-                          {policy.detail}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </ScrollReveal>
-            </div>
-          </section>
+          {/* 3. RECORRIDO GUIADO EN CAMINO ZIGZAGUEANTE SIN TARJETAS + APERTURA INFERIOR */}
+          <BookingJourneyPath onOpenBooking={() => openBooking()} policies={OPERATIONAL_POLICIES} />
 
           {/* 4. DESTINO FINAL DEL SELLO VIAJERO: FUNDADORA ANA MARIA DÍAZ */}
           <section
@@ -464,8 +237,10 @@ export function Home() {
                       className="rounded-tl-[36px] rounded-tr-[16px] rounded-br-[16px] rounded-bl-[16px] overflow-hidden bg-[#2B3A2B] flex items-center justify-center mb-6 border border-[#2B3A2B]/12"
                     >
                       <img
-                        src="/assets/aistudio/1030391_6813bec7.jpg"
+                        src="/assets/aistudio/1030391_6813bec7.webp"
                         alt="Ana Maria Díaz, fundadora de Meraki Spa"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         style={{
                           width: '100%',

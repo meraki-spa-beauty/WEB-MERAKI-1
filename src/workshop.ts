@@ -395,7 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const techniquePoster = document.querySelector<HTMLImageElement>('.mobile-workshop-interlude img');
 
   techniquePoster?.addEventListener('error', () => {
-    techniquePoster.src = '/assets/workshop/para-quien-manos.png';
+    techniquePoster.src = '/assets/workshop/para-quien-manos.webp';
   }, { once: true });
 
   const mobileStickyCta = document.getElementById('mobile-sticky-cta');

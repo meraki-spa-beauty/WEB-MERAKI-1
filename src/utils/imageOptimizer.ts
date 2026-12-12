@@ -28,6 +28,22 @@ export function buildCatalogMediaRef(mediaId: string): string {
   return `${MEDIA_PREFIX}${mediaId}`;
 }
 
+export function normalizeLocalAssetUrl(rawUrl?: string | null): string {
+  const trimmed = (rawUrl || '').trim();
+
+  if (!trimmed) return '';
+
+  if (trimmed.startsWith('/assets/catalog/') && /\.(jpg|jpeg)$/i.test(trimmed)) {
+    return trimmed.replace(/\.(jpg|jpeg)$/i, '.webp');
+  }
+
+  if (trimmed === '/assets/aistudio/1030391_6813bec7.jpg') {
+    return '/assets/aistudio/1030391_6813bec7.webp';
+  }
+
+  return trimmed;
+}
+
 export function isValidCatalogImageRef(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
 

@@ -63,19 +63,111 @@ export function ServicioDetalle() {
 
     const cleanDesc = service.description.slice(0, 155);
 
+    const pageTitle = `${service.name} | Meraki Spa`;
+
+    const setMeta = (selector: string, val: string) => {
+      const node = document.querySelector(selector);
+
+      if (node) {
+        node.setAttribute('content', val);
+      }
+    };
+
     document.title = `${service.name} | Catálogo Meraki Spa`;
+    setMeta('meta[name="description"]', cleanDesc);
+    setMeta('meta[property="og:title"]', pageTitle);
+    setMeta('meta[property="og:description"]', cleanDesc);
+    setMeta('meta[name="twitter:title"]', pageTitle);
+    setMeta('meta[name="twitter:description"]', cleanDesc);
 
-    const metaDesc = document.querySelector('meta[name="description"]');
+    const rawImg = service.image?.trim() || '';
 
-    if (metaDesc) {
-      metaDesc.setAttribute('content', cleanDesc);
+    const absoluteImg = rawImg.startsWith('http')
+      ? rawImg
+      : rawImg.startsWith('/')
+        ? `${window.location.origin}${rawImg}`
+        : `${window.location.origin}/og-meraki.png`;
+
+    setMeta('meta[property="og:image"]', absoluteImg);
+    setMeta('meta[name="twitter:image"]', absoluteImg);
+
+    const basePrice =
+      service.priceOptions && service.priceOptions.length > 0
+        ? service.priceOptions[0].pricePEN
+        : service.pricePEN;
+
+    const hasOfferPrice = basePrice !== undefined && basePrice > 0;
+
+    interface ServiceOfferJsonLd {
+      '@type': 'Offer';
+      priceCurrency: 'PEN';
+      price: string;
+      availability: 'https://schema.org/InStock';
     }
 
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-
-    if (ogTitle) {
-      ogTitle.setAttribute('content', `${service.name} | Meraki Spa`);
+    interface ServiceJsonLd {
+      '@context': 'https://schema.org';
+      '@type': 'Service';
+      name: string;
+      description: string;
+      serviceType: string;
+      image: string;
+      provider: {
+        '@type': ['BeautySalon', 'NailSalon'];
+        name: string;
+        url: string;
+      };
+      areaServed: {
+        '@type': 'City';
+        name: string;
+      };
+      offers?: ServiceOfferJsonLd;
     }
+
+    const offerEntry: ServiceOfferJsonLd | undefined = hasOfferPrice
+      ? {
+          '@type': 'Offer',
+          priceCurrency: 'PEN',
+          price: String(basePrice),
+          availability: 'https://schema.org/InStock',
+        }
+      : undefined;
+
+    const jsonLdPayload: ServiceJsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      name: service.name,
+      description: cleanDesc,
+      serviceType: service.categoryLabel,
+      image: absoluteImg,
+      provider: {
+        '@type': ['BeautySalon', 'NailSalon'],
+        name: 'Meraki Spa',
+        url: 'https://merakispa.web.app/',
+      },
+      areaServed: {
+        '@type': 'City',
+        name: 'Lima',
+      },
+      offers: offerEntry,
+    };
+
+    let scriptEl = document.getElementById('meraki-service-jsonld');
+
+    if (!scriptEl) {
+      scriptEl = document.createElement('script');
+      scriptEl.id = 'meraki-service-jsonld';
+      scriptEl.setAttribute('type', 'application/ld+json');
+      document.head.appendChild(scriptEl);
+    }
+
+    scriptEl.textContent = JSON.stringify(jsonLdPayload);
+
+    return () => {
+      document.getElementById('meraki-service-jsonld')?.remove();
+      setMeta('meta[property="og:image"]', `${window.location.origin}/og-meraki.png`);
+      setMeta('meta[name="twitter:image"]', `${window.location.origin}/og-meraki.png`);
+    };
   }, [service]);
 
   useEffect(() => {

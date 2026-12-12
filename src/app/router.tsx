@@ -1,21 +1,52 @@
 import { createBrowserRouter, Link, Navigate, useLocation, useOutlet } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { RouteCurtainOverlay } from '../components/layout/RouteTransition';
-import { BookingModal } from '../components/modals/BookingModal';
+import { RouteInterfaceSkeleton } from '../components/ui/Skeleton';
 import { useBooking } from '../context/BookingContext';
 import { Home } from '../routes/Home';
-import { Catalogo } from '../routes/Catalogo';
-import { ServicioDetalle } from '../routes/ServicioDetalle';
-import { ComoReservar } from '../routes/ComoReservar';
-import { Nosotros } from '../routes/Nosotros';
-import { Contacto } from '../routes/Contacto';
-import { Privacy } from '../routes/Privacy';
-import { LibroReclamaciones } from '../routes/LibroReclamaciones';
-import { Admin } from '../routes/Admin';
-import { NotFound } from '../routes/NotFound';
 import { trackMetaPageView } from '../utils/metaPixel';
 import { trackTikTokPageView } from '../utils/tiktokPixel';
+
+const BookingModal = lazy(() =>
+  import('../components/modals/BookingModal').then((m) => ({ default: m.BookingModal })),
+);
+
+const Catalogo = lazy(() =>
+  import('../routes/Catalogo').then((m) => ({ default: m.Catalogo })),
+);
+
+const ServicioDetalle = lazy(() =>
+  import('../routes/ServicioDetalle').then((m) => ({ default: m.ServicioDetalle })),
+);
+
+const ComoReservar = lazy(() =>
+  import('../routes/ComoReservar').then((m) => ({ default: m.ComoReservar })),
+);
+
+const Nosotros = lazy(() =>
+  import('../routes/Nosotros').then((m) => ({ default: m.Nosotros })),
+);
+
+const Contacto = lazy(() =>
+  import('../routes/Contacto').then((m) => ({ default: m.Contacto })),
+);
+
+const Privacy = lazy(() =>
+  import('../routes/Privacy').then((m) => ({ default: m.Privacy })),
+);
+
+const LibroReclamaciones = lazy(() =>
+  import('../routes/LibroReclamaciones').then((m) => ({ default: m.LibroReclamaciones })),
+);
+
+const Admin = lazy(() =>
+  import('../routes/Admin').then((m) => ({ default: m.Admin })),
+);
+
+const NotFound = lazy(() =>
+  import('../routes/NotFound').then((m) => ({ default: m.NotFound })),
+);
 
 function WorkshopRedirect() {
   if (typeof window !== 'undefined') {
@@ -34,16 +65,18 @@ interface RouteSeoMeta {
 const DEFAULT_SEO_META: RouteSeoMeta = {
   title: 'Meraki Spa | Uñas, Belleza y Spa en Pueblo Libre, Lima',
   description:
-    'Meraki Spa en Pueblo Libre, Lima: manicura, soft gel, uñas esculpidas, press on, pedicura, pestañas, masajes y faciales. Atención a domicilio y estudio con reserva previa.',
+    'Meraki Spa en Pueblo Libre y a domicilio en Lima: manicura, soft gel, uñas esculpidas, pedicura, pestañas, masajes y faciales. Reserva online.',
 };
 
 function getRouteSeoMeta(pathname: string): RouteSeoMeta {
   switch (pathname) {
+    case '/':
+      return DEFAULT_SEO_META;
     case '/catalogo':
       return {
         title: 'Catálogo de Uñas, Nails y Spa | Meraki Spa',
         description:
-          'Explora uñas soft gel, esculpidas, press on nails, esmalte gel, pedicura, pestañas, masajes y faciales en estudio (Pueblo Libre) y a domicilio en Lima.',
+          'Explora uñas soft gel, esculpidas, press on nails, esmalte gel, pedicura, pestañas, masajes y faciales en estudio y a domicilio en Lima.',
       };
     case '/como-reservar':
       return {
@@ -55,13 +88,13 @@ function getRouteSeoMeta(pathname: string): RouteSeoMeta {
       return {
         title: 'Sobre Meraki Spa y Ana Maria Díaz | Meraki Spa',
         description:
-          'Conoce a Meraki Spa y a Ana Maria Díaz, especialistas en uñas, estética y bienestar con más de 10 años de experiencia en Pueblo Libre y a domicilio en Lima.',
+          'Conoce a Meraki Spa y a Ana Maria Díaz, especialistas en uñas, estética y bienestar con más de 10 años en Pueblo Libre y a domicilio en Lima.',
       };
     case '/contacto':
       return {
         title: 'Contacto Uñas y Spa Pueblo Libre | Meraki Spa',
         description:
-          'Agenda tu cita de uñas, nails o spa en Meraki Spa por WhatsApp al +51 993 067 291 o visita Calle Agustín Gamarra 515, Pueblo Libre, Lima.',
+          'Agenda tu cita en Meraki Spa por WhatsApp al +51 993 067 291 o visita Calle Agustín Gamarra 515, Pueblo Libre, Lima.',
       };
     case '/privacy':
       return {
@@ -82,7 +115,11 @@ function getRouteSeoMeta(pathname: string): RouteSeoMeta {
         robots: 'noindex, nofollow',
       };
     default:
-      return DEFAULT_SEO_META;
+      return {
+        title: 'Página no encontrada | Meraki Spa',
+        description: 'La ruta solicitada no está disponible en Meraki Spa.',
+        robots: 'noindex, nofollow',
+      };
   }
 }
 
@@ -141,13 +178,19 @@ const ROUTE_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 function BookingModalHost() {
   const { isBookingOpen, closeBooking, preselectedServiceId, preselectedOptionIndex } = useBooking();
 
+  if (!isBookingOpen) {
+    return null;
+  }
+
   return (
-    <BookingModal
-      isOpen={isBookingOpen}
-      onClose={closeBooking}
-      preselectedServiceId={preselectedServiceId}
-      preselectedOptionIndex={preselectedOptionIndex}
-    />
+    <Suspense fallback={null}>
+      <BookingModal
+        isOpen={isBookingOpen}
+        onClose={closeBooking}
+        preselectedServiceId={preselectedServiceId}
+        preselectedOptionIndex={preselectedOptionIndex}
+      />
+    </Suspense>
   );
 }
 
@@ -198,7 +241,9 @@ function RootLayout() {
           animate={{ opacity: 1, transition: { duration: 0.72, ease: ROUTE_EASE } }}
           exit={{ opacity: 0.3, transition: { duration: 0.68, ease: [0.65, 0, 0.24, 1] } }}
         >
-          <FrozenRouteOutlet />
+          <Suspense fallback={<RouteInterfaceSkeleton pathname={location.pathname} />}>
+            <FrozenRouteOutlet />
+          </Suspense>
         </motion.div>
       </AnimatePresence>
     </MotionConfig>

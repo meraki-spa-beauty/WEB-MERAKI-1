@@ -103,6 +103,7 @@ export function SkeletonImage({
         width={width}
         height={height}
         loading={loading}
+        decoding={fetchPriority === 'high' ? 'sync' : 'async'}
         fetchPriority={fetchPriority}
         onLoad={() => setIsLoaded(true)}
         onError={() => setIsLoaded(true)}

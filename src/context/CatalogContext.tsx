@@ -5,6 +5,7 @@ import {
   fetchCatalogServicesFromFirestore,
   saveCatalogServiceToFirestore,
 } from '../services/merakiFirestore';
+import { normalizeLocalAssetUrl } from '../utils/imageOptimizer';
 
 export interface CatalogCategorySummary {
   id: ServiceCategory | 'todos';
@@ -47,12 +48,16 @@ function mergeCatalogWithOverrides(overrides: CatalogService[]): CatalogService[
       merged.push({
         ...base,
         ...override,
+        image: normalizeLocalAssetUrl(override.image || base.image),
+        gallery: (override.gallery || base.gallery)?.map((u) => normalizeLocalAssetUrl(u)),
         active: override.active !== false,
         displayOrder: override.displayOrder ?? i + 1,
       });
     } else {
       merged.push({
         ...base,
+        image: normalizeLocalAssetUrl(base.image),
+        gallery: base.gallery?.map((u) => normalizeLocalAssetUrl(u)),
         active: true,
         displayOrder: i + 1,
       });
@@ -65,6 +70,8 @@ function mergeCatalogWithOverrides(overrides: CatalogService[]): CatalogService[
     if (!consumedIds.has(ov.id)) {
       customServices.push({
         ...ov,
+        image: normalizeLocalAssetUrl(ov.image),
+        gallery: ov.gallery?.map((u) => normalizeLocalAssetUrl(u)),
         active: ov.active !== false,
       });
     }
@@ -83,16 +90,16 @@ export function collectServiceGalleryImages(service: CatalogService): string[] {
   const seen = new Set<string>();
   const images: string[] = [];
 
-  if (service.image && service.image.trim()) {
-    const cleanMain = service.image.trim();
+  const mainUrl = normalizeLocalAssetUrl(service.image);
 
-    seen.add(cleanMain);
-    images.push(cleanMain);
+  if (mainUrl) {
+    seen.add(mainUrl);
+    images.push(mainUrl);
   }
 
   if (service.gallery && service.gallery.length > 0) {
     for (const url of service.gallery) {
-      const cleanUrl = url.trim();
+      const cleanUrl = normalizeLocalAssetUrl(url);
 
       if (cleanUrl && !seen.has(cleanUrl)) {
         seen.add(cleanUrl);

@@ -19,13 +19,19 @@
     <meta name="description" content="Aprende a crear y decorar tus propias uñas Press On Nails en una experiencia práctica en Jesús María, Lima. Técnicas Cat Eye, Aurora, Blooming y 3D." />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://merakispa.web.app/workshop/" />
+    <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content="Meraki Spa" />
     <meta property="og:url" content="https://merakispa.web.app/workshop/" />
     <meta property="og:title" content="Meraki Press On Nails Workshop · Uñas en Jesús María" />
     <meta property="og:description" content="Taller presencial de uñas Press On Nails en Jesús María, Lima. Diseña, crea y llévate tu set único con técnicas profesionales." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://merakispa.web.app/assets/workshop/instructora-flyer.jpg" />
+    <meta property="og:image" content="https://merakispa.web.app/assets/workshop/instructora-flyer.webp" />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:alt" content="Meraki Press On Nails Workshop en Jesús María, Lima" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Meraki Press On Nails Workshop · Uñas en Jesús María" />
+    <meta name="twitter:description" content="Taller presencial de uñas Press On Nails en Jesús María, Lima. Diseña, crea y llévate tu set único con técnicas profesionales." />
+    <meta name="twitter:image" content="https://merakispa.web.app/assets/workshop/instructora-flyer.webp" />
     
     <!-- Stylesheets -->
     <link rel="stylesheet" href="/src/index.css" />
@@ -33,7 +39,15 @@
     <!-- Google Fonts: Cormorant Garamond, Montserrat & Alex Brush (for handwritten scripts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    </noscript>
     
     <!-- Meta Pixel Code -->
     <script>
@@ -229,12 +243,14 @@
         <!-- FOTOGRAFÍA OFICIAL DE FONDO (SPAN COMPLETO) -->
         <div class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden hidden md:block select-none z-0">
           <img
-            src="/assets/workshop/hero-desktop-bg.jpg"
+            src="/assets/workshop/hero-desktop-bg.webp"
             alt="Meraki Press On Nails Halloween Edition"
             class="w-full h-full object-cover"
             style="transform: translateX(20%); object-position: right center;"
             width="1024"
             height="576"
+            fetchpriority="high"
+            decoding="sync"
           />
           <!-- Fundido suave colocado detrás del texto (lado izquierdo) sin tocar las uñas (lado derecho 100% nítido y luminoso) -->
           <div
@@ -1149,7 +1165,7 @@
 
         <!-- Cabecera con Velas -->
         <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-2xl overflow-hidden border border-white/15 mb-3 shadow-md">
-          <img src="/assets/workshop/thankyou-candles.png" alt="Velas de ambientación Meraki" class="w-full h-full object-cover" />
+          <img src="/assets/workshop/thankyou-candles.webp" alt="Velas de ambientación Meraki" class="w-full h-full object-cover" loading="lazy" decoding="async" />
         </div>
 
         <!-- Logo -->

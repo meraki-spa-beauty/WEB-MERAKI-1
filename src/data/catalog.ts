@@ -70,7 +70,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     popular: true,
     description: 'Esmaltado semipermanente de máxima duración con secado inmediato bajo lámpara LED.',
     includes: ['Manicura completa preparatoria', 'Esmaltado en gel con brillo prolongado', 'Cuidado con aceite de cutículas', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/manos-esmalte-gel.jpg'
+    image: '/assets/catalog/manos-esmalte-gel.webp'
   },
   {
     id: 'manos-jelly-parafina',
@@ -81,7 +81,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 95,
     description: 'Tratamiento restaurador intensivo para manos secas o deshidratadas.',
     includes: ['Baño sensorial de textura jelly', 'Envoltura tibia de parafina nutritiva', 'Masaje nutritivo y acabado sedoso', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/manos-jelly-parafina.jpg'
+    image: '/assets/catalog/manos-jelly-parafina.webp'
   },
   {
     id: 'manos-rubber-gel',
@@ -93,7 +93,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     popular: true,
     description: 'Base autonivelante de alta flexibilidad y resistencia que protege y refuerza la uña natural.',
     includes: ['Preparación profunda (manicura rusa)', 'Nivelación de base rubber o builder gel', 'Esmaltado y sellado de alta resistencia', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/manos-rubber-gel.jpg'
+    image: '/assets/catalog/manos-rubber-gel.webp'
   },
   {
     id: 'manos-extension-tip',
@@ -105,7 +105,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     description: 'Alargamiento de uña con tip combinado con poligel, gel de construcción, o acrílico.',
     includes: ['Colocación precisa de tips con ajuste anatómico', 'Estructura moldeada en poligel, gel de construcción o acrílico', 'Limado estético y esmaltado profesional', 'Exfoliación e hidratación'],
     note: 'Los mantenimientos tienen el mismo coste que la puesta inicial (remisión del 90% y sistema nuevo).',
-    image: '/assets/catalog/manos-extension-tip.jpg'
+    image: '/assets/catalog/manos-extension-tip.webp'
   },
   {
     id: 'manos-extension-esculpida',
@@ -117,7 +117,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     description: 'Alargamiento de la uña mediante esculpido directo con un molde anatómico en poligel, acrílico o gel de construcción.',
     includes: ['Colocación de moldes anatómicos', 'Esculpido manual en poligel, acrílico o gel de construcción', 'Arquitectura de uña, limado de precisión y acabado brillante', 'Exfoliación e hidratación'],
     note: 'El precio puede variar dependiendo del largo seleccionado y el diseño en cuestión.',
-    image: '/assets/catalog/manos-extension-esculpida.jpg'
+    image: '/assets/catalog/manos-extension-esculpida.webp'
   },
   {
     id: 'manos-soft-gel',
@@ -128,7 +128,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 120,
     description: 'Es un tip completo sobre la uña natural con esmaltado en gel.',
     includes: ['Preparación y deshidratación cuidadosa de la uña natural', 'Adhesión de tip de cobertura total en gel (Soft Gel)', 'Esmaltado en gel y sellado con brillo de larga duración', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/manos-soft-gel.jpg'
+    image: '/assets/catalog/manos-soft-gel.webp'
   },
   {
     id: 'manos-press-on-nails',
@@ -141,7 +141,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     description: 'Set de uñas elaboradas artesanalmente, con diseños exclusivos y acabado profesional, fácil de colocar y retirar, para lucir una manicura impecable en cualquier ocasión.',
     includes: ['Set artesanal elaborado a medida bajo pedido', 'Kit completo de colocación rápida y adhesivos especiales', 'Asesoría de diseño exclusivo y coordinación directa por WhatsApp', 'Exfoliación e hidratación'],
     note: 'Cada set se elabora de manera personalizada bajo pedido y se debe realizar coordinación directa por WhatsApp.',
-    image: '/assets/catalog/manos-press-on.jpg'
+    image: '/assets/catalog/manos-press-on.webp'
   },
   {
     id: 'manos-retirado-sistemas',
@@ -152,7 +152,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 50,
     description: 'Retiro seguro y cuidadoso de sistemas acrílicos o poligel protegiendo la lámina ungueal.',
     includes: ['Remoción química y mecánica cuidadosa', 'Pulido suave de la uña natural', 'Tratamiento nutritivo de fortalecimiento', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/manos-retiro.jpg'
+    image: '/assets/catalog/manos-retiro.webp'
   },
 
   // ==========================================
@@ -167,7 +167,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 70,
     description: 'Pedicura higiénica integral para mantener tus pies impecables y descansados.',
     includes: ['Baño podal relajante', 'Limpieza y corte estético de uñas', 'Limpieza de asperezas y esmaltado tradicional', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/pies-basico.jpg'
+    image: '/assets/catalog/pies-basico.webp'
   },
   {
     id: 'pies-gel',
@@ -178,7 +178,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 90,
     description: 'Pedicura completa combinada con esmaltado en gel de secado inmediato y resistencia absoluta.',
     includes: ['Pedicura completa e higiene de talones', 'Esmalte en gel de máxima duración', 'Secado en lámpara que permite calzarte de inmediato', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/pies-gel.jpg'
+    image: '/assets/catalog/pies-gel.webp'
   },
   {
     id: 'pies-jellyparafina',
@@ -189,7 +189,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 105,
     description: 'Ritual spa de máxima hidratación para aliviar pies cansados y talones resecos.',
     includes: ['Inmersión en gelatina botánica tibia (Jelly Spa)', 'Tratamiento de parafina térmica nutritiva y masaje', 'Exfoliación e hidratación'],
-    image: '/assets/catalog/pies-jellyparafina.jpg'
+    image: '/assets/catalog/pies-jellyparafina.webp'
   },
 
   // ==========================================
@@ -204,7 +204,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 100,
     description: 'Elevación y curvatura duradera de tus pestañas naturales desde la raíz.',
     includes: ['Elevación y moldeado curvo de pestañas propias', 'Nutrición profunda con keratina', 'Efecto de ojos abiertos y descansados por 4 a 6 semanas'],
-    image: '/assets/catalog/pestanas-lifting.jpg'
+    image: '/assets/catalog/pestanas-lifting.webp'
   },
   {
     id: 'pestanas-clasicas',
@@ -215,7 +215,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 120,
     description: 'Aplicación meticulosa pelo a pelo para un resultado natural, ligero y elegante.',
     includes: ['Técnica 1:1 sobre cada pestaña natural', 'Aislamiento cuidadoso con adhesivo hipoalergénico', 'Efecto natural ideal para el día a día'],
-    image: '/assets/catalog/pestanas-clasicas-rimel.jpg'
+    image: '/assets/catalog/pestanas-clasicas-rimel.webp'
   },
   {
     id: 'pestanas-efecto-rimel',
@@ -226,7 +226,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 120,
     description: 'Simula el efecto de pestañas recién maquilladas con máscara de pestañas de alta definición.',
     includes: ['Fibras con mayor grosor y pigmentación', 'Curvatura estilizada que define la mirada', 'Olvídate del rímel y desmaquillante diario'],
-    image: '/assets/catalog/pestanas-clasicas-rimel.jpg'
+    image: '/assets/catalog/pestanas-clasicas-rimel.webp'
   },
   {
     id: 'pestanas-efecto-volumen',
@@ -237,7 +237,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 150,
     description: 'Abanicos ultralivianos de volumen ruso para una mirada densa, tupida e impactante.',
     includes: ['Abanicos hechos a mano según tu tolerancia natural', 'Gran densidad sin añadir peso nocivo', 'Efecto glamuroso y aterciopelado'],
-    image: '/assets/catalog/pestanas-volumen-hibrido.jpg'
+    image: '/assets/catalog/pestanas-volumen-hibrido.webp'
   },
   {
     id: 'pestanas-efecto-hibrido',
@@ -248,7 +248,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 180,
     description: 'Combinación balanceada de técnica clásica pelo a pelo con abanicos de volumen.',
     includes: ['Textura multidimensional con efecto de pestañas tupidas', 'Diseño personalizado al tipo de ojo', 'Excelente retención y estilo moderno'],
-    image: '/assets/catalog/pestanas-volumen-hibrido.jpg'
+    image: '/assets/catalog/pestanas-volumen-hibrido.webp'
   },
   {
     id: 'pestanas-retoque',
@@ -260,7 +260,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     description: 'Mantenimiento y relleno de extensiones para conservar la plenitud de la mirada.',
     includes: ['Retiro de extensiones crecidas', 'Relleno de nuevos espacios', 'Peinado y sellado protector'],
     note: 'El costo del retoque es solo para los primeros 15 días luego de la puesta del sistema. Y dependerá de la condición en la que lleguen las pestañas.',
-    image: '/assets/catalog/pestanas-retoque.jpg'
+    image: '/assets/catalog/pestanas-retoque.webp'
   },
 
   // ==========================================
@@ -278,7 +278,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Perfilado y limpieza de cejas según la armonía facial.',
     includes: ['Diseño y perfilado estético', 'Técnica en cera tibia hipoalergénica o hilo hindú', 'Gel calmante descongestivo'],
-    image: '/assets/catalog/depilacion-facial-cejas.jpg'
+    image: '/assets/catalog/depilacion-facial-cejas.webp'
   },
   {
     id: 'depilacion-bozo',
@@ -292,7 +292,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Eliminación rápida y suave del vello del labio superior.',
     includes: ['Elección entre cera suave o hilo de algodón', 'Protección previa de la piel y tónico calmante'],
-    image: '/assets/catalog/depilacion-bozo-rostro.jpg'
+    image: '/assets/catalog/depilacion-bozo-rostro.webp'
   },
   {
     id: 'depilacion-patillas',
@@ -306,7 +306,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Definición del contorno lateral del rostro.',
     includes: ['Limpieza precisa del lateral facial', 'Técnica en cera o hilo según sensibilidad'],
-    image: '/assets/catalog/depilacion-bozo-rostro.jpg'
+    image: '/assets/catalog/depilacion-bozo-rostro.webp'
   },
   {
     id: 'depilacion-menton',
@@ -320,7 +320,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Depilación del vello en la zona del mentón con efecto suave.',
     includes: ['Extracción de raíz con cera o hilo', 'Loción descongestiva posdepilatoria'],
-    image: '/assets/catalog/depilacion-bozo-rostro.jpg'
+    image: '/assets/catalog/depilacion-bozo-rostro.webp'
   },
   {
     id: 'depilacion-frente',
@@ -334,7 +334,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Despeje estético de la línea capilar y zona frontal.',
     includes: ['Limpieza prolija de la zona frontal', 'Acabado suave y limpio'],
-    image: '/assets/catalog/depilacion-bozo-rostro.jpg'
+    image: '/assets/catalog/depilacion-bozo-rostro.webp'
   },
   {
     id: 'depilacion-rostro-completo',
@@ -348,7 +348,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Depilación integral de cejas, bozo, patillas, mentón y frente en una sola sesión.',
     includes: ['Cejas, bozo, patillas, mentón y frente', 'Técnica a elección (Cera S/ 70 o Hilo S/ 65)', 'Mascarilla o gel refrescante para cerrar poros'],
-    image: '/assets/catalog/depilacion-bozo-rostro.jpg'
+    image: '/assets/catalog/depilacion-bozo-rostro.webp'
   },
   {
     id: 'depilacion-axilas',
@@ -359,7 +359,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 35,
     description: 'Depilación higiénica con cera tibia que debilita progresivamente el vello.',
     includes: ['Cera descartable higiénica', 'Aplicación de talco preparatorio y loción calmante'],
-    image: '/assets/catalog/depilacion-axilas.jpg'
+    image: '/assets/catalog/depilacion-axilas.webp'
   },
   {
     id: 'depilacion-medio-brazo',
@@ -370,7 +370,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 45,
     description: 'Depilación desde codo hasta muñeca con cera tibia.',
     includes: ['Depilación en ambos antebrazos', 'Hidratación calmante inmediata'],
-    image: '/assets/catalog/depilacion-medio-brazo.jpg'
+    image: '/assets/catalog/depilacion-medio-brazo.webp'
   },
   {
     id: 'depilacion-brazo-completo',
@@ -381,7 +381,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 60,
     description: 'Depilación integral de ambos brazos desde el hombro.',
     includes: ['Brazos completos de hombro a muñeca', 'Retiro uniforme de raíz y suavizado'],
-    image: '/assets/catalog/depilacion-brazo-completo.jpg'
+    image: '/assets/catalog/depilacion-brazo-completo.webp'
   },
   {
     id: 'depilacion-media-pierna',
@@ -392,7 +392,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 50,
     description: 'Depilación desde rodillas hasta tobillos con cera elástica.',
     includes: ['Ambas pantorrillas y empeines', 'Aceite descongestivo de manzanilla'],
-    image: '/assets/catalog/depilacion-piernas-brazos.jpg'
+    image: '/assets/catalog/depilacion-piernas-brazos.webp'
   },
   {
     id: 'depilacion-pierna-completa',
@@ -403,7 +403,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 80,
     description: 'Depilación completa de ambas piernas de muslos a pies.',
     includes: ['Muslos, rodillas, pantorrillas y pies', 'Cera de alta calidad y máxima suavidad'],
-    image: '/assets/catalog/depilacion-piernas-brazos.jpg'
+    image: '/assets/catalog/depilacion-piernas-brazos.webp'
   },
   {
     id: 'depilacion-bikini',
@@ -414,7 +414,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 40,
     description: 'Depilación de los bordes externos de la línea del bikini.',
     includes: ['Depilación precisa de laterales', 'Cera especial para pieles sensibles'],
-    image: '/assets/catalog/depilacion-cera-corporal.jpg'
+    image: '/assets/catalog/depilacion-cera-corporal.webp'
   },
   {
     id: 'depilacion-mini-bikini',
@@ -425,7 +425,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 45,
     description: 'Depilación más profunda en laterales y parte superior del bikini.',
     includes: ['Mayor cobertura que el bikini tradicional', 'Protocolo suave y delicado'],
-    image: '/assets/catalog/depilacion-cera-corporal.jpg'
+    image: '/assets/catalog/depilacion-cera-corporal.webp'
   },
   {
     id: 'depilacion-brasilera',
@@ -436,7 +436,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 70,
     description: 'Depilación íntima completa con la máxima higiene y delicadeza.',
     includes: ['Depilación total de la zona íntima', 'Cera elástica hipoalergénica de baja temperatura'],
-    image: '/assets/catalog/depilacion-cera-corporal.jpg'
+    image: '/assets/catalog/depilacion-cera-corporal.webp'
   },
   {
     id: 'depilacion-espalda-baja',
@@ -447,7 +447,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 40,
     description: 'Depilación de la zona lumbar con cera tibia.',
     includes: ['Zona sacrolumbar', 'Loción calmante posdepilación'],
-    image: '/assets/catalog/depilacion-espalda.jpg'
+    image: '/assets/catalog/depilacion-espalda.webp'
   },
   {
     id: 'depilacion-espalda-completa',
@@ -458,7 +458,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 80,
     description: 'Depilación desde hombros y cervicales hasta la zona lumbar.',
     includes: ['Toda la superficie de la espalda', 'Piel suave y libre de vello'],
-    image: '/assets/catalog/depilacion-espalda.jpg'
+    image: '/assets/catalog/depilacion-espalda.webp'
   },
   {
     id: 'depilacion-gluteos',
@@ -469,7 +469,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 50,
     description: 'Depilación de glúteos con cera de alta tolerancia dérmica.',
     includes: ['Zona glútea completa', 'Tratamiento calmante de cierre'],
-    image: '/assets/catalog/depilacion-cera-corporal.jpg'
+    image: '/assets/catalog/depilacion-cera-corporal.webp'
   },
   {
     id: 'depilacion-abdomen',
@@ -480,7 +480,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     pricePEN: 45,
     description: 'Depilación de la zona abdominal completa.',
     includes: ['Línea alba y zona abdominal', 'Piel tersa y libre de irritación'],
-    image: '/assets/catalog/depilacion-cera-corporal.jpg'
+    image: '/assets/catalog/depilacion-cera-corporal.webp'
   },
 
   // ==========================================
@@ -498,7 +498,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Maniobras rítmicas y suaves para inducir el descanso y aliviar el estrés corporal.',
     includes: ['Maniobras relajantes continuas con aceites esenciales', 'Música ambiental y aromaterapia en tu propio espacio', 'Enfocado en soltar tensiones y renovar la energía'],
-    image: '/assets/catalog/masaje-relajante.jpg'
+    image: '/assets/catalog/masaje-relajante.webp'
   },
   {
     id: 'masajes-descontracturantes',
@@ -512,7 +512,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Presión focalizada para desarmar nudos y aliviar contracturas en espalda, cuello y hombros.',
     includes: ['Evaluación previa de puntos de tensión', 'Maniobras profundas para liberar contracturas crónicas', 'Bálsamo analgésico desinflamatorio'],
-    image: '/assets/catalog/masaje-descontracturante.jpg'
+    image: '/assets/catalog/masaje-descontracturante.webp'
   },
   {
     id: 'masajes-pack-mesoterapia',
@@ -527,7 +527,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Tratamiento corporal avanzado orientado a la reducción de grasa localizada y mejora de la firmeza.',
     includes: ['Protocolo por sesiones programadas', 'Principios activos reductores focalizados', 'Seguimiento de evolución corporal en cada visita'],
-    image: '/assets/catalog/masaje-mesoterapia.jpg'
+    image: '/assets/catalog/masaje-mesoterapia.webp'
   },
   {
     id: 'masajes-drenaje-linfatico',
@@ -542,7 +542,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Movimientos rítmicos muy suaves para movilizar líquidos retenidos y desinflamar el cuerpo.',
     includes: ['Activación de ganglios linfáticos principales', 'Ideal para retención de líquidos, piernas pesadas o postoperatorio', 'Sensación inmediata de ligereza y desinflamación'],
-    image: '/assets/catalog/masaje-drenaje-reductor.jpg'
+    image: '/assets/catalog/masaje-drenaje-reductor.webp'
   },
   {
     id: 'masajes-reductores',
@@ -557,7 +557,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
     ],
     description: 'Maniobras intensas y enérgicas para remodelar la silueta y combatir la celulitis.',
     includes: ['Fricciones y amasamientos intensos moldeadores', 'Cremas térmicas reductoras activas', 'Packs de 4, 6 u 8 sesiones para resultados sostenibles'],
-    image: '/assets/catalog/masaje-drenaje-reductor.jpg'
+    image: '/assets/catalog/masaje-drenaje-reductor.webp'
   },
 
   // ==========================================
@@ -578,7 +578,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
       'Crema hidratante reparadora',
       'Protector solar con acabado ligero'
     ],
-    image: '/assets/catalog/facial-basico.jpg'
+    image: '/assets/catalog/facial-basico.webp'
   },
   {
     id: 'facial-intermedio',
@@ -596,7 +596,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
       'Serum concentrado acorde a cada tipo de piel',
       'Mascarillas específicas y cremas hidratantes de sellado'
     ],
-    image: '/assets/catalog/facial-intermedio.jpg'
+    image: '/assets/catalog/facial-intermedio.webp'
   },
   {
     id: 'facial-profundo',
@@ -616,7 +616,7 @@ export const CATALOG_SERVICES: CatalogService[] = [
       'Bono exclusivo: PDF complementario sobre tu tipo de piel con rutina completa de skincare de día y noche adaptada a tu necesidad'
     ],
     note: 'El tratamiento profundo incluye un PDF complementario sobre tu tipo de piel y una rutina de skin care completa de día y noche en base a tu necesidad.',
-    image: '/assets/catalog/facial-profundo.jpg'
+    image: '/assets/catalog/facial-profundo.webp'
   }
 ];
 

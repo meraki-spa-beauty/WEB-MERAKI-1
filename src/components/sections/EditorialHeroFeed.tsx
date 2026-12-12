@@ -121,6 +121,7 @@ export function EditorialHeroFeed({ onOpenBooking: _onOpenBooking }: EditorialHe
             alt="Meraki Spa & Beauty"
             fetchPriority="high"
             loading="eager"
+            decoding="sync"
             onLoad={() => setIsHeroBgLoaded(true)}
             onError={() => setIsHeroBgLoaded(true)}
             className={`w-full h-full object-cover object-center scale-100 transition-opacity duration-300 ease-out brightness-100 contrast-100 md:brightness-[0.82] md:contrast-[0.95] ${
@@ -147,6 +148,7 @@ export function EditorialHeroFeed({ onOpenBooking: _onOpenBooking }: EditorialHe
             alt="Meraki Spa & Beauty"
             fetchPriority="high"
             loading="eager"
+            decoding="sync"
             onLoad={() => setIsLogoLoaded(true)}
             onError={() => setIsLogoLoaded(true)}
             className={`w-56 sm:w-64 md:w-72 lg:w-80 max-w-[76vw] h-auto object-contain select-none pointer-events-none transition-opacity duration-300 ${
