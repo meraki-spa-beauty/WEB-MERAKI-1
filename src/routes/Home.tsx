@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -14,33 +14,16 @@ import { Footer } from '../components/layout/Footer';
 import { FloatingWhatsAppButton } from '../components/layout/FloatingWhatsAppButton';
 import { EditorialHeroFeed } from '../components/sections/EditorialHeroFeed';
 import { MerakiScrollCompanion, SealDock } from '../components/sections/MerakiScrollCompanion';
+import {
+  SpecialtyArcPairs,
+  type SpecialtyArcItem,
+} from '../components/sections/SpecialtyArcPairs';
 import { BookingStepArt } from '../components/ui/BookingStepArt';
-import { CatalogImage } from '../components/ui/CatalogImage';
 import { ScrollReveal, getStaggerDelay } from '../components/ui/ScrollReveal';
 import { TESTIMONIALS } from '../data/spaData';
 import { useBooking } from '../context/BookingContext';
 import { useCatalog } from '../context/CatalogContext';
 import type { ServiceCategory } from '../types';
-
-interface SpecialtyVisualCard {
-  id: ServiceCategory;
-  label: string;
-  description: string;
-  count: number;
-  coverImage: string;
-  minPricePEN: number | null;
-}
-
-interface SpecialtyCardDesign {
-  wrapperClass: string;
-  cardClass: string;
-  mediaWrapClass: string;
-  overlayAlignClass: string;
-  bodyClass: string;
-  descriptionClass: string;
-  footerClass: string;
-  isHorizontalDesktop: boolean;
-}
 
 const CATEGORY_FALLBACK_PHOTOS: Record<ServiceCategory, string> = {
   manos: '/assets/catalog/manos-esmalte-gel.jpg',
@@ -89,88 +72,12 @@ const BRAND_STANDARDS = [
   },
 ];
 
-// Sculpted architectural silhouettes & editorial text justification per specialty card
-function getSpecialtyCardDesign(index: number): SpecialtyCardDesign {
-  switch (index % 6) {
-    case 0:
-      return {
-        wrapperClass: 'w-[94%] mr-auto md:w-full md:col-span-7',
-        cardClass:
-          'bg-[#FFFFFF] rounded-tl-[64px] rounded-tr-[20px] rounded-br-[48px] rounded-bl-[20px]',
-        mediaWrapClass: 'aspect-[16/10] w-full',
-        overlayAlignClass: 'items-end justify-between text-left',
-        bodyClass: 'p-6 sm:p-7 text-left items-stretch',
-        descriptionClass: 'text-justify',
-        footerClass: 'flex-row justify-between',
-        isHorizontalDesktop: false,
-      };
-    case 1:
-      return {
-        wrapperClass: 'w-[90%] mx-auto md:w-full md:col-span-5 md:mt-14',
-        cardClass: 'bg-[#FFFDF9] rounded-t-[116px] rounded-b-[26px]',
-        mediaWrapClass: 'aspect-[4/3] w-full',
-        overlayAlignClass: 'items-end justify-center text-center',
-        bodyClass: 'p-6 sm:p-7 text-center items-center',
-        descriptionClass: 'text-center max-w-[32ch] mx-auto',
-        footerClass: 'flex-row justify-center gap-3',
-        isHorizontalDesktop: false,
-      };
-    case 2:
-      return {
-        wrapperClass: 'w-[94%] ml-auto md:w-full md:col-span-5',
-        cardClass:
-          'bg-[#FFFFFF] rounded-tr-[64px] rounded-bl-[64px] rounded-tl-[18px] rounded-br-[18px]',
-        mediaWrapClass: 'aspect-[4/3] w-full',
-        overlayAlignClass: 'items-end justify-between flex-row-reverse text-right',
-        bodyClass: 'p-6 sm:p-7 text-right items-end',
-        descriptionClass: 'text-right',
-        footerClass: 'flex-row-reverse justify-between w-full',
-        isHorizontalDesktop: false,
-      };
-    case 3:
-      return {
-        wrapperClass: 'w-[94%] mr-auto md:w-full md:col-span-7 md:mt-10',
-        cardClass:
-          'bg-[#FFFDF9] rounded-tl-[20px] rounded-tr-[60px] rounded-br-[20px] rounded-bl-[60px] lg:flex-row',
-        mediaWrapClass: 'aspect-[16/10] lg:aspect-auto lg:w-[54%] shrink-0',
-        overlayAlignClass: 'items-end justify-between text-left',
-        bodyClass: 'p-6 sm:p-7 lg:w-[46%] text-left justify-between',
-        descriptionClass: 'text-justify',
-        footerClass: 'flex-row justify-between w-full',
-        isHorizontalDesktop: true,
-      };
-    case 4:
-      return {
-        wrapperClass: 'w-[94%] mr-auto md:w-full md:col-span-7',
-        cardClass: 'bg-[#FFFBF4] rounded-tl-[76px] rounded-tr-[76px] rounded-b-[26px]',
-        mediaWrapClass: 'aspect-[16/10] w-full',
-        overlayAlignClass: 'items-end justify-between text-left',
-        bodyClass: 'p-6 sm:p-7 text-left items-stretch',
-        descriptionClass: 'text-justify',
-        footerClass: 'flex-row justify-between',
-        isHorizontalDesktop: false,
-      };
-    default:
-      return {
-        wrapperClass: 'w-[92%] ml-auto md:w-full md:col-span-5 md:mt-12',
-        cardClass:
-          'bg-[#FFFFFF] rounded-tl-[52px] rounded-br-[52px] rounded-tr-[18px] rounded-bl-[18px] border-r-[3px] border-r-[#D5A688]/80',
-        mediaWrapClass: 'aspect-[4/3] w-full',
-        overlayAlignClass: 'items-end justify-between flex-row-reverse text-right',
-        bodyClass: 'p-6 sm:p-7 text-right items-end',
-        descriptionClass: 'text-right',
-        footerClass: 'flex-row-reverse justify-between w-full',
-        isHorizontalDesktop: false,
-      };
-  }
-}
-
 export function Home() {
   const { openBooking } = useBooking();
   const { activeServices, categories } = useCatalog();
   const journeyRef = useRef<HTMLDivElement | null>(null);
 
-  const specialtyCards = useMemo<SpecialtyVisualCard[]>(() => {
+  const specialtyCards = useMemo<SpecialtyArcItem[]>(() => {
     const minPriceByCategory = new Map<ServiceCategory, number>();
     const coverByCategory = new Map<ServiceCategory, string>();
     const popularCoverByCategory = new Map<ServiceCategory, string>();
@@ -209,7 +116,7 @@ export function Home() {
       }
     }
 
-    const cards: SpecialtyVisualCard[] = [];
+    const cards: SpecialtyArcItem[] = [];
 
     for (const cat of categories) {
       if (cat.id === 'todos') continue;
@@ -222,7 +129,6 @@ export function Home() {
       cards.push({
         id: cat.id,
         label: cat.label,
-        description: cat.description,
         count: cat.count,
         coverImage,
         minPricePEN: minPriceByCategory.get(cat.id) ?? null,
@@ -293,174 +199,11 @@ export function Home() {
                   <SealDock id="specialties-header" tone="light" />
                 </div>
               </div>
+            </div>
 
-              {/* Composición editorial asimétrica con formas variadas y puntos invisibles de descanso */}
-              <div className="flex flex-col gap-9 md:grid md:grid-cols-12 md:gap-x-10 md:gap-y-12 items-start">
-                {specialtyCards.map((cat, idx) => {
-                  const design = getSpecialtyCardDesign(idx);
-
-                  return (
-                    <Fragment key={cat.id}>
-                      <ScrollReveal
-                        delay={getStaggerDelay(idx)}
-                        className={design.wrapperClass}
-                      >
-                        <Link
-                          to={`/catalogo?cat=${cat.id}`}
-                          className={`group flex flex-col overflow-hidden border border-[#2B3A2B]/14 shadow-[0_12px_30px_-16px_rgba(24,28,24,0.2)] hover:shadow-[0_22px_44px_-14px_rgba(24,28,24,0.28)] hover:-translate-y-1 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2B3A2B] ${design.cardClass}`}
-                        >
-                          <div
-                            className={`${design.mediaWrapClass} relative overflow-hidden bg-[#263326]`}
-                          >
-                            <CatalogImage
-                              src={cat.coverImage}
-                              alt={`Especialidad ${cat.label} en Meraki Spa`}
-                              loading="lazy"
-                              variant="dark"
-                              containerClassName="w-full h-full"
-                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            >
-                              <div
-                                aria-hidden="true"
-                                className="absolute inset-0 bg-gradient-to-t from-[#161E16]/92 via-[#161E16]/32 to-transparent pointer-events-none"
-                              />
-
-                              <div
-                                className={`absolute inset-x-0 bottom-0 p-5 sm:p-6 flex gap-3 ${design.overlayAlignClass}`}
-                              >
-                                <div className="min-w-0">
-                                  <span className="block text-[11px] font-medium text-[#E8C5AE] tracking-wide tabular-nums mb-0.5">
-                                    {cat.count} {cat.count === 1 ? 'servicio' : 'servicios'}
-                                  </span>
-                                  <h3 className="font-['Cormorant_Garamond',serif] text-2xl sm:text-[28px] font-semibold text-white leading-tight truncate">
-                                    {cat.label}
-                                  </h3>
-                                </div>
-
-                                {cat.minPricePEN !== null && idx % 6 !== 1 && (
-                                  <div
-                                    className={`shrink-0 ${idx % 6 === 2 || idx % 6 === 5 ? 'text-left' : 'text-right'}`}
-                                  >
-                                    <span className="block text-[10px] text-white/75 leading-none mb-1">
-                                      Desde
-                                    </span>
-                                    <span className="text-sm font-semibold text-[#FFF2DE] tabular-nums">
-                                      S/ {cat.minPricePEN}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </CatalogImage>
-                          </div>
-
-                          <div className={`flex flex-col gap-5 ${design.bodyClass}`}>
-                            {idx % 6 === 1 && cat.minPricePEN !== null && (
-                              <div className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7E4829]">
-                                <span className="w-6 h-px bg-[#D5A688]" aria-hidden="true" />
-                                <span className="tabular-nums">Desde S/ {cat.minPricePEN}</span>
-                                <span className="w-6 h-px bg-[#D5A688]" aria-hidden="true" />
-                              </div>
-                            )}
-
-                            <p
-                              className={`text-[13.5px] sm:text-sm text-[#353C35] leading-relaxed ${design.descriptionClass}`}
-                            >
-                              {cat.description}
-                            </p>
-
-                            <div
-                              className={`pt-4 border-t border-[#2B3A2B]/10 flex items-center text-xs font-semibold text-[#2B3A2B] ${design.footerClass} ${design.isHorizontalDesktop ? 'mt-auto' : 'w-full'}`}
-                            >
-                              <span className="group-hover:text-[#7E4829] transition-colors">
-                                Explorar tarifas y fotos
-                              </span>
-                              <span className="w-8 h-8 rounded-full bg-[#EDF2EC] group-hover:bg-[#2B3A2B] text-[#2B3A2B] group-hover:text-[#FFF2DE] flex items-center justify-center transition-colors duration-200 shrink-0">
-                                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                              </span>
-                            </div>
-                          </div>
-                        </Link>
-                      </ScrollReveal>
-
-                      {/* Pausa móvil #1 (Izquierda) tras tarjeta 1 */}
-                      {idx === 0 && (
-                        <div className="md:hidden w-full flex items-center justify-between gap-4 py-1">
-                          <SealDock id="specialties-after-0" tone="light" />
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <span className="text-[11px] font-medium italic font-['Cormorant_Garamond',serif] text-[#2B3A2B] text-right">
-                            Manos &amp; pies con detalle
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Punto estratégico (Derecha en móvil / Izquierda en escritorio) entre primer y segundo bloque */}
-                      {idx === 1 && (
-                        <div className="w-full md:col-span-12 flex flex-row-reverse md:flex-row items-center justify-between gap-5 sm:gap-8 py-1.5">
-                          <SealDock id="specialties-interlude-left" tone="light" />
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <div className="text-left md:text-right max-w-[210px] sm:max-w-xs">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E4829]">
-                              Atención a medida
-                            </p>
-                            <p className="font-['Cormorant_Garamond',serif] text-lg sm:text-xl italic text-[#2B3A2B] leading-snug">
-                              Cada ritual se adapta a tu tiempo y estilo
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Pausa móvil #2 (Izquierda) tras tarjeta 3 */}
-                      {idx === 2 && (
-                        <div className="md:hidden w-full flex items-center justify-between gap-4 py-1">
-                          <SealDock id="specialties-after-2" tone="light" />
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <span className="text-[11px] font-medium italic font-['Cormorant_Garamond',serif] text-[#2B3A2B] text-right">
-                            Mirada &amp; suavidad
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Punto estratégico (Derecha en móvil y escritorio) entre segundo y tercer bloque */}
-                      {idx === 3 && (
-                        <div className="w-full md:col-span-12 flex items-center justify-between gap-5 sm:gap-8 py-1.5">
-                          <div className="text-left max-w-[210px] sm:max-w-xs">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E4829]">
-                              Bienestar integral
-                            </p>
-                            <p className="font-['Cormorant_Garamond',serif] text-lg sm:text-xl italic text-[#2B3A2B] leading-snug">
-                              Protocolos de calma para cuerpo y rostro
-                            </p>
-                          </div>
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <SealDock id="specialties-interlude-right" tone="light" />
-                        </div>
-                      )}
-
-                      {/* Pausa móvil #3 (Izquierda) tras tarjeta 5 */}
-                      {idx === 4 && (
-                        <div className="md:hidden w-full flex items-center justify-between gap-4 py-1">
-                          <SealDock id="specialties-after-4" tone="light" />
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <span className="text-[11px] font-medium italic font-['Cormorant_Garamond',serif] text-[#2B3A2B] text-right">
-                            Estética facial &amp; relax
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Puente móvil (Derecha) cerrando especialidades hacia los pasos de reserva */}
-                      {idx === 5 && (
-                        <div className="md:hidden w-full flex items-center justify-between gap-4 pt-2">
-                          <span className="text-[11px] font-medium italic font-['Cormorant_Garamond',serif] text-[#2B3A2B] text-left">
-                            ¿Lista para tu sesión?
-                          </span>
-                          <div className="flex-1 h-px bg-[#2B3A2B]/14" aria-hidden="true" />
-                          <SealDock id="specialties-after-5" tone="light" />
-                        </div>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </div>
+            {/* Pares temáticos en semicírculos de ~200° cercanos a los bordes laterales de la pantalla */}
+            <div className="max-w-[1440px] mx-auto px-1.5 sm:px-3 lg:px-4">
+              <SpecialtyArcPairs cards={specialtyCards} />
             </div>
           </section>
 

@@ -958,3 +958,47 @@ progress.loading-spinner.loading-spinner-light:indeterminate {
     background-image: none;
   }
 }
+
+/* ============================================================================
+   SEMICIRCULAR SPECIALTY ARC TEXT CONTOURING (CSS SHAPES)
+   Matches STAGE_WIDTH=296, STAGE_HEIGHT=440, OUTER_RADIUS=210 (56% diagonal)
+   ============================================================================ */
+
+.meraki-arc-shape-right {
+  float: right;
+  margin-left: 12px;
+  shape-outside: circle(56% at 73.65% 50%) border-box;
+  shape-margin: 10px;
+}
+
+.meraki-arc-shape-left {
+  float: left;
+  margin-right: 12px;
+  shape-outside: circle(56% at 26.35% 50%) border-box;
+  shape-margin: 10px;
+}
+
+@media (min-width: 640px) {
+  .meraki-arc-shape-right {
+    margin-left: 16px;
+    shape-margin: 14px;
+  }
+
+  .meraki-arc-shape-left {
+    margin-right: 16px;
+    shape-margin: 14px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .meraki-arc-shape-right {
+    margin-left: 20px;
+    shape-margin: 18px;
+  }
+
+  .meraki-arc-shape-left {
+    margin-right: 20px;
+    shape-margin: 18px;
+  }
+}
+
