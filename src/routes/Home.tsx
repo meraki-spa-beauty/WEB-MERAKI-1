@@ -146,7 +146,7 @@ export function Home() {
         <EditorialHeroFeed onOpenBooking={() => openBooking()} />
 
         {/* RECORRIDO COREOGRÁFICO CON PUNTOS INVISIBLES DE ANCLAJE: ESPECIALIDADES → ANA MARIA DÍAZ */}
-        <div ref={journeyRef} className="relative overflow-x-clip">
+        <div ref={journeyRef} className="relative overflow-x-clip bg-[#FAF7F2]">
           {/* Sello botánico interactivo que se ancla con intención a cada punto estratégico */}
           <MerakiScrollCompanion
             journeyRef={journeyRef}
@@ -157,7 +157,7 @@ export function Home() {
           {/* 2. MENÚ VISUAL DE ESPECIALIDADES (SILUETAS ORGÁNICAS + INTERLUDIOS DE ANCLAJE) */}
           <section
             aria-labelledby="home-specialties-heading"
-            className="relative z-10 py-16 sm:py-20 lg:py-24 bg-[#FAF7F2] border-b border-[#2B3A2B]/10 text-left"
+            className="relative z-20 pt-16 sm:pt-20 lg:pt-24 pb-6 sm:pb-8 lg:pb-10 bg-transparent text-left"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="pb-10 mb-12 border-b border-[#2B3A2B]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">

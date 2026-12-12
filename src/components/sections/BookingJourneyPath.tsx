@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { ScrollReveal } from '../ui/ScrollReveal';
+import { DiagonalWaveTransition } from './DiagonalWaveTransition';
 import { SealDock } from './MerakiScrollCompanion';
 import { scheduleWhenIdle } from '../../utils/idleSchedule';
 import type { BookingStepKind } from '../ui/booking3d/buildBookingObjects';
@@ -191,60 +192,66 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
     <section
       ref={sectionRef}
       aria-labelledby="home-journey-heading"
-      className="relative z-10 bg-[#283526] text-[#FFF2DE] text-left overflow-x-clip"
+      className="relative z-10 bg-transparent text-[#FFF2DE] text-left overflow-x-clip -mt-[104px] sm:-mt-[134px] md:-mt-[155px] lg:-mt-[212px] xl:-mt-[248px]"
     >
-      {/* Transición de fondo full-bleed para acompañar el camino hasta el tono arena inferior (#F1E5D3) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-[#283526]/0 via-[#283526]/20 to-[#F1E5D3]"
-      />
+      {/* Transición superior en olas onduladas en diagonal (~30°), inspirada en la transición entre interfaces */}
+      <DiagonalWaveTransition />
 
-      {isDesktop ? (
-        /* =====================================================================
-           VISTA DESKTOP / TABLET (md+): Camino ilustrado 9:16 con elementos colocados sobre sus curvas
-           ===================================================================== */
-        <div className="relative z-10">
-          <div className="relative mx-auto w-full max-w-[900px] aspect-[768/1376]">
-            {/* Imagen de fondo alargada del camino difuminada suavemente en bordes laterales e inferior */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]"
-            >
-              <img
-                src="/assets/aistudio/booking-pathway-bg.webp"
-                alt=""
-                loading="eager"
-                fetchPriority="low"
-                decoding="async"
-                width={768}
-                height={1376}
-                className="w-full h-full object-cover object-top select-none"
-              />
-              <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#F1E5D3]" />
-            </div>
+      <div className="relative flow-root bg-[#283526]">
+        {/* Transición de fondo full-bleed para acompañar el camino hasta el tono arena inferior (#F1E5D3) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-b from-[#283526]/0 via-[#283526]/20 to-[#F1E5D3]"
+        />
 
-            {/* Encabezado superior dividido a ambos lados de la entrada del camino */}
-            <ScrollReveal>
-              <div className="absolute inset-x-0 top-[2.6%] z-20 flex items-start justify-between px-4 lg:px-2 pointer-events-auto">
-                <div className="w-[36%] lg:w-[37%] space-y-2.5">
-                  <p className="text-xs font-medium tracking-wide text-[#E4B89B]">
-                    Cómo reservar tu sesión
-                  </p>
-                  <h2
-                    id="home-journey-heading"
-                    className="font-['Cormorant_Garamond',serif] text-3xl lg:text-[44px] font-semibold text-white leading-[1.06] text-balance drop-shadow-[0_2px_10px_rgba(18,28,18,0.65)]"
-                  >
-                    De tu elección a tu cita confirmada en tres pasos simples
-                  </h2>
+        {isDesktop ? (
+          /* =====================================================================
+             VISTA DESKTOP / TABLET (md+): Camino ilustrado 9:16 con elementos colocados sobre sus curvas
+             ===================================================================== */
+          <div className="relative z-20 md:-mt-[100px] lg:-mt-[132px] xl:-mt-[155px]">
+            <div className="relative mx-auto w-full max-w-[900px] aspect-[768/1376]">
+              {/* Imagen de fondo alargada del camino difuminada suavemente bajo la ola diagonal y bordes laterales */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden [clip-path:polygon(0_2%,100%_15%,100%_100%,0_100%)] [mask-image:linear-gradient(to_right,transparent_0%,black_8%,black_92%,transparent_100%)]"
+              >
+                <div className="w-full h-full [mask-image:linear-gradient(to_bottom,transparent_0%,transparent_7%,black_20%,black_100%)]">
+                  <img
+                    src="/assets/aistudio/booking-pathway-bg.webp"
+                    alt=""
+                    loading="eager"
+                    fetchPriority="low"
+                    decoding="async"
+                    width={768}
+                    height={1376}
+                    className="w-full h-full object-cover object-top select-none"
+                  />
                 </div>
-
-                <div className="w-[36%] lg:w-[37%] text-right pt-5">
-                  <p className="text-sm text-[#FFF2DE]/88 leading-relaxed drop-shadow-[0_2px_10px_rgba(18,28,18,0.65)]">
-                    Atención personalizada con reserva previa de 06:00 a 20:00 en nuestro estudio de Pueblo Libre o en la comodidad de tu casa u oficina.
-                  </p>
-                </div>
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#F1E5D3]" />
               </div>
-            </ScrollReveal>
+
+              {/* Encabezado superior acompañando la pendiente diagonal de las olas */}
+              <ScrollReveal>
+                <div className="absolute inset-x-0 top-[2.2%] z-20 flex items-start justify-between px-4 lg:px-2 pointer-events-auto">
+                  <div className="w-[36%] lg:w-[37%] space-y-2.5">
+                    <p className="text-xs font-medium tracking-wide text-[#E4B89B]">
+                      Cómo reservar tu sesión
+                    </p>
+                    <h2
+                      id="home-journey-heading"
+                      className="font-['Cormorant_Garamond',serif] text-3xl lg:text-[44px] font-semibold text-white leading-[1.06] text-balance drop-shadow-[0_2px_10px_rgba(18,28,18,0.65)]"
+                    >
+                      De tu elección a tu cita confirmada en tres pasos simples
+                    </h2>
+                  </div>
+
+                  <div className="w-[36%] lg:w-[37%] text-right pt-28 lg:pt-32 xl:pt-36">
+                    <p className="text-sm text-[#FFF2DE]/88 leading-relaxed drop-shadow-[0_2px_10px_rgba(18,28,18,0.65)]">
+                      Atención personalizada con reserva previa de 06:00 a 20:00 en nuestro estudio de Pueblo Libre o en la comodidad de tu casa u oficina.
+                    </p>
+                  </div>
+                </div>
+              </ScrollReveal>
 
             {/* 3 Estaciones sobre el camino + textos descriptivos libres a un costado */}
             <ol className="relative w-full h-full list-none m-0 p-0">
@@ -343,7 +350,7 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
         /* =====================================================================
            VISTA MÓVIL (< md): Camino continuo como atmósfera de fondo detrás de pasos alternados
            ===================================================================== */
-        <div className="relative z-10 pt-14 pb-8 px-4 sm:px-6">
+        <div className="relative z-20 flow-root pb-8 px-4 sm:px-6">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <img
               src="/assets/aistudio/booking-pathway-bg.webp"
@@ -355,18 +362,18 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
               height={1376}
               className="w-full h-full object-cover object-top opacity-45 select-none"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#283526]/70 via-[#283526]/45 to-[#F1E5D3]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#283526] via-[#283526]/48 to-[#F1E5D3]" />
           </div>
 
-          <div className="relative z-10 space-y-10">
+          <div className="relative z-10 -mt-[78px] sm:-mt-[96px] space-y-9">
             <ScrollReveal>
               <header className="space-y-3 max-w-md">
-                <p className="text-xs font-medium tracking-wide text-[#E4B89B]">
+                <p className="text-xs font-medium tracking-wide text-[#E4B89B] max-w-[64%] sm:max-w-none">
                   Cómo reservar tu sesión
                 </p>
                 <h2
                   id="home-journey-heading"
-                  className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-white leading-[1.08] text-balance drop-shadow-[0_2px_10px_rgba(18,28,18,0.8)]"
+                  className="font-['Cormorant_Garamond',serif] text-3xl sm:text-4xl font-semibold text-white leading-[1.08] text-balance max-w-[74%] sm:max-w-[78%] drop-shadow-[0_2px_10px_rgba(18,28,18,0.8)]"
                 >
                   De tu elección a tu cita confirmada en tres pasos simples
                 </h2>
@@ -504,6 +511,7 @@ export function BookingJourneyPath({ onOpenBooking, policies }: BookingJourneyPa
             </div>
           </ScrollReveal>
         </div>
+      </div>
       </div>
     </section>
   );
